@@ -1,0 +1,27 @@
+# MATLAB
+*.asv
+*.m~
+*.mex*
+*.autosave
+*.slxc
+*.slx.r20*
+*.mdl.r20*
+slprj/
+sccprj/
+codegen/
+*_ert_rtw/
+*_grt_rtw/
+
+# 生成物
+results/
+reports/
+
+# Web
+web/node_modules/
+web/dist/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,12 @@
+* text=auto
+*.m     text diff=matlab
+*.sh    text eol=lf
+*.yml   text eol=lf
+*.slx   binary
+*.sldd  binary
+*.mlx   binary
+*.mat   binary
+*.mlapp binary
+*.fig   binary
+*.p     binary
+*.png   binary
