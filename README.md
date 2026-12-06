@@ -17,6 +17,16 @@ EV用バッテリー管理システム（BMS）のモデルベース開発ポー
 ## 開発環境
 - MATLAB / Simulink（最新リリース）, Stateflow, Optimization Toolbox, Statistics and Machine Learning Toolbox
 - VS Code + MATLAB拡張, Git Bash, GitHub CLI
+- 
+## 動かし方
+```matlab
+openProject("MATLAB-Simulink-BMS.prj");
+buildBmsSystem();                 % モデルを生成（CellModel / SocEstimatorModel / BmsSystem）
+open_system("BmsSystem")
+runTestsWithCoverage();           % 全テストとカバレッジ
+demoSocEstimation                 % SOC推定のデモ図を docs/images に出力
+demoParamIdentification           % パラメータ同定のデモ図を docs/images に出力
+```
 
 ## テスト
 | 種類 | 内容 | タグ |
@@ -31,6 +41,7 @@ runTestsWithCoverage();                                 % 全テスト＋カバ�
 runTestsWithCoverage(ExcludeTags=["Simulink" "Slow"]);  % m関数の単体テストだけを素早く実行
 ```
 結果は `reports/` に出力されます（JUnit形式のテスト結果、Cobertura形式のカバレッジ、HTMLレポート）。
+`bms` パッケージのカバレッジは、関数・ステートメント・判定・条件・MC/DC のすべてで100%です。
 
 ## アーキテクチャ
 コンポーネントごとにモデルを分け、統合モデルからモデル参照で組み合わせています。各モデルはスクリプト（`scripts/build*.m`）から生成するため、構造の再現と差分レビューができます。
@@ -64,8 +75,8 @@ HPPC風のパルス試験データ（電圧ノイズ5 mV）から、`lsqnonlin` 
 
 ![SOC推定結果](docs/images/soc_estimation.png)
 ## ロードマップ
-- [ ] Phase 0: 環境構築
-- [ ] Phase 1: プラント＋EKF（MIL）
+- [x] Phase 0: 環境構築
+- [x] Phase 1: プラント＋EKF（MIL） — [v0.1.0](https://github.com/KoichiKurita/MATLAB-Simulink-BMS/releases/tag/v0.1.0)
 - [ ] Phase 2: 保護制御＋テスト
 - [ ] Phase 3: CI＋ダッシュボード公開
 - [ ] Phase 4: セキュリティ・故障注入
