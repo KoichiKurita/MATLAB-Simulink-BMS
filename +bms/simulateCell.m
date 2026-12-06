@@ -11,7 +11,7 @@ function out = simulateCell(current, tempC, opts)
 
     arguments
         current (:,1) double {mustBeFinite, mustBeNonempty}
-        tempC   (:,1) double {mustBeFinite, mustBeSameLength(tempC, current)}
+        tempC   (:,1) double {mustBeFinite, bms.mustBeSameLength(tempC, current)}
         opts.Params       (1,1) struct = bms.defaultCellParams()
         opts.InitialState (3,1) double {mustBeFinite} = [0.9; 0; 0]
     end
@@ -35,11 +35,4 @@ function out = simulateCell(current, tempC, opts)
     out.Soc     = state(:, 1);
     out.Voltage = vT;
     out.State   = state;
-end
-
-function mustBeSameLength(a, b)
-    if numel(a) ~= numel(b)
-        error("bms:simulateCell:lengthMismatch", ...
-            "current と tempC は同じ長さにしてください。");
-    end
 end

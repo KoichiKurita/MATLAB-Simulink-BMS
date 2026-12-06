@@ -28,3 +28,10 @@
 |---|---|---|
 | REQ-SYS-001 | プラント＋センサーノイズ＋推定器の統合環境で、300秒以降の推定誤差が2%以内 | `BmsSystemTest/convergesInClosedLoop` |
 | REQ-SYS-002 | 300秒以降、真値が推定値±3σに収まる割合が95%以上（推定の不確かさが妥当） | `BmsSystemTest/trueSocWithinThreeSigma` |
+
+## 非機能要件（Issue #6）
+| ID | 要求 | 検証方法 |
+|---|---|---|
+| REQ-NFR-001 | テストは乱数シードを固定し、何度実行しても同じ結果になる | 各テストの `rng(0, "twister")` と後片付け（`addTeardown`） |
+| REQ-NFR-002 | `bms` パッケージの行カバレッジを90%以上に保つ | `runTestsWithCoverage` の `reports/coverage/index.html` |
+| REQ-NFR-003 | 入力の不正値（非有限値・長さ不一致・範囲外）を識別子付きのエラーで拒否する | 各テストの `verifyError`（エラーIDを検証） |

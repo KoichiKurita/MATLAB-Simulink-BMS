@@ -18,6 +18,20 @@ EV用バッテリー管理システム（BMS）のモデルベース開発ポー
 - MATLAB / Simulink（最新リリース）, Stateflow, Optimization Toolbox, Statistics and Machine Learning Toolbox
 - VS Code + MATLAB拡張, Git Bash, GitHub CLI
 
+## テスト
+| 種類 | 内容 | タグ |
+|---|---|---|
+| 単体テスト | m関数・クラスの動作、境界値、エラーID（パラメータ化テストを含む） | なし |
+| バックツーバックテスト | Simulinkモデルとm関数の参照実装の出力一致 | `Simulink` |
+| システムテスト | 統合モデル `BmsSystem` での推定精度 | `Simulink` |
+| パラメータ同定テスト | 最適化による同定の精度（実行に時間がかかる） | `Slow` |
+
+```matlab
+runTestsWithCoverage();                                 % 全テスト＋カバレッジ
+runTestsWithCoverage(ExcludeTags=["Simulink" "Slow"]);  % m関数の単体テストだけを素早く実行
+```
+結果は `reports/` に出力されます（JUnit形式のテスト結果、Cobertura形式のカバレッジ、HTMLレポート）。
+
 ## アーキテクチャ
 コンポーネントごとにモデルを分け、統合モデルからモデル参照で組み合わせています。各モデルはスクリプト（`scripts/build*.m`）から生成するため、構造の再現と差分レビューができます。
 

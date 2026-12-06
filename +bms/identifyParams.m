@@ -8,6 +8,7 @@ function [prm, info] = identifyParams(current, voltage, tempC, opts)
 %     InitialParams  既知パラメータと初期推定値（既定: bms.defaultCellParams()）
 %     InitialSoc     試験開始時のSOC（既定: 0.9）
 %     SearchRange    初期値に対する探索範囲の倍率（既定: 10 → 1/10〜10倍）
+%     MaxIterations  最大反復回数（既定: 400）
 %     Display        lsqnonlin の表示（"off" | "iter" | "final"）
 %
 %   出力:
@@ -18,11 +19,12 @@ function [prm, info] = identifyParams(current, voltage, tempC, opts)
 
     arguments
         current (:,1) double {mustBeFinite, mustBeNonempty}
-        voltage (:,1) double {mustBeFinite, mustBeSameLength(voltage, current)}
-        tempC   (:,1) double {mustBeFinite, mustBeSameLength(tempC, current)}
+        voltage (:,1) double {mustBeFinite, bms.mustBeSameLength(voltage, current)}
+        tempC   (:,1) double {mustBeFinite, bms.mustBeSameLength(tempC, current)}
         opts.InitialParams (1,1) struct = bms.defaultCellParams()
-        opts.InitialSoc    (1,1) double {mustBeBetween(opts.InitialSoc, 0, 1)} = 0.9
+        opts.InitialSoc    (1,1) double {bms.mustBeValidSoc} = 0.9
         opts.SearchRange   (1,1) double {mustBeGreaterThan(opts.SearchRange, 1)} = 10
+        opts.MaxIterations (1,1) double {mustBeInteger, mustBePositive} = 400
         opts.Display       (1,1) string {mustBeMember(opts.Display, ["off" "iter" "final"])} = "off"
     end
 
@@ -36,7 +38,8 @@ function [prm, info] = identifyParams(current, voltage, tempC, opts)
 
     residualFcn = @(theta) simulateVoltage(theta, p0, current, tempC, x0) - voltage;
     options = optimoptions("lsqnonlin", "Display", opts.Display, ...
-        "FunctionTolerance", 1e-12, "StepTolerance", 1e-10);
+        "FunctionTolerance", 1e-12, "StepTolerance", 1e-10, ...
+        "MaxIterations", opts.MaxIterations);
 
     [thetaHat, ~, residual, exitFlag, output] = lsqnonlin(residualFcn, theta0, lb, ub, options);
 
@@ -65,10 +68,4 @@ function prm = applyTheta(prm, theta)
     prm.C1    = v(3);
     prm.R2    = v(4);
     prm.C2    = v(5);
-end
-
-function mustBeSameLength(a, b)
-    if numel(a) ~= numel(b)
-        error("bms:identifyParams:lengthMismatch", "入力の時系列は同じ長さにしてください。");
-    end
 end

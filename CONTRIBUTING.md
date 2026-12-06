@@ -15,6 +15,6 @@
 - 公開版は `v1.0.0`
 
 ## チェック項目
-- `runtests("tests")` がすべて通る
+- `runTestsWithCoverage()` がすべて通り、`bms` パッケージの行カバレッジが90%以上
 - Code Analyzer の警告ゼロ
 - モデルを変更したら Model Advisor を確認

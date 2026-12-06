@@ -1,4 +1,4 @@
-classdef IdentifyParamsTest < matlab.unittest.TestCase
+classdef (TestTags = {'Slow'}) IdentifyParamsTest < matlab.unittest.TestCase
     %IDENTIFYPARAMSTEST パラメータ同定 bms.identifyParams のテスト
 
     properties
@@ -36,7 +36,7 @@ classdef IdentifyParamsTest < matlab.unittest.TestCase
         end
 
         function robustToSensorNoise(tc)
-            % REQ-ID-002: 5 mVのセンサーノイズがあっても、R0を誤差5%以内で推定し、
+            % REQ-ID-002: 5 mVのノイズがあっても R0 を誤差5%以内で推定し、
             %             残差RMSEがノイズと同程度（6 mV未満）になる
             s = rng;
             tc.addTeardown(@() rng(s));
@@ -59,12 +59,18 @@ classdef IdentifyParamsTest < matlab.unittest.TestCase
 
         function rejectsLengthMismatch(tc)
             tc.verifyError(@() bms.identifyParams(zeros(3, 1), zeros(2, 1), zeros(3, 1)), ...
-                ?MException);
+                "bms:validators:lengthMismatch");
         end
 
         function rejectsInvalidInitialSoc(tc)
             tc.verifyError(@() bms.identifyParams(tc.Current, tc.Truth.Voltage, tc.TempC, ...
-                InitialSoc=1.5), ?MException);
+                InitialSoc=1.5), "bms:validators:socOutOfRange");
+        end
+        
+        function warnsWhenNotConverged(tc)
+            % 反復回数の上限に達して収束しなかった場合は、識別子付きの警告を出す
+            tc.verifyWarning(@() bms.identifyParams(tc.Current, tc.Truth.Voltage, tc.TempC, ...
+                MaxIterations=1), "bms:identifyParams:notConverged");
         end
     end
 end

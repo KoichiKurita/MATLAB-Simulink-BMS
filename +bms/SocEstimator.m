@@ -48,8 +48,8 @@ classdef SocEstimator < handle
             arguments
                 obj
                 current (:,1) double {mustBeFinite, mustBeNonempty}
-                vMeas   (:,1) double {mustBeFinite, mustBeSameLength(vMeas, current)}
-                tempC   (:,1) double {mustBeFinite, mustBeSameLength(tempC, current)}
+                vMeas   (:,1) double {mustBeFinite, bms.mustBeSameLength(vMeas, current)}
+                tempC   (:,1) double {mustBeFinite, bms.mustBeSameLength(tempC, current)}
             end
             n = numel(current);
             out.Time        = (0:n-1).' * obj.CellParams.Ts;
@@ -72,11 +72,5 @@ classdef SocEstimator < handle
             obj.State      = obj.EkfParams.X0;
             obj.Covariance = obj.EkfParams.P0;
         end
-    end
-end
-
-function mustBeSameLength(a, b)
-    if numel(a) ~= numel(b)
-        error("bms:SocEstimator:lengthMismatch", "入力の時系列は同じ長さにしてください。");
     end
 end
