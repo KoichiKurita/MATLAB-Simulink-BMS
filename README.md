@@ -18,6 +18,27 @@ EV用バッテリー管理システム（BMS）のモデルベース開発ポー
 - MATLAB / Simulink（最新リリース）, Stateflow, Optimization Toolbox, Statistics and Machine Learning Toolbox
 - VS Code + MATLAB拡張, Git Bash, GitHub CLI
 
+## アーキテクチャ
+コンポーネントごとにモデルを分け、統合モデルからモデル参照で組み合わせています。各モデルはスクリプト（`scripts/build*.m`）から生成するため、構造の再現と差分レビューができます。
+
+```mermaid
+flowchart LR
+  IN[電流・温度] --> P[Plant<br/>CellModel]
+  P -->|端子電圧| S((+))
+  N[電圧センサーノイズ] --> S
+  S -->|電圧測定値| E[Estimator<br/>SocEstimatorModel]
+  IN --> E
+  E --> OUT[SOC推定値・σ]
+```
+
+| モデル | 役割 | 中身 |
+|---|---|---|
+| `CellModel` | プラント（2RC等価回路セル） | `bms.cellModelStep` |
+| `SocEstimatorModel` | EKFによるSOC推定 | `bms.ekfStep` |
+| `BmsSystem` | 統合MIL環境 | 上記2モデルのモデル参照＋センサーノイズ |
+
+アルゴリズムはm関数として実装・単体テストし、同じ関数をSimulinkのMATLAB Functionブロックから呼び出しています。m関数とSimulinkモデルの出力一致はバックツーバックテストで確認しています。
+
 ## 結果
 ### EKFによるSOC推定
 初期SOC誤差20%・電圧センサーノイズ5 mVの条件で、推定値が真値に収束する様子です（`scripts/demoSocEstimation.m` で生成）。

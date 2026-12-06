@@ -34,18 +34,12 @@ function mdl = buildCellModel(opts)
         "Orientation", "left", "Position", [220 20 260 50]);
 
     % セルダイナミクス（m関数を呼び出す）
-    fcnPath = mdl + "/CellDynamics";
-    add_block("simulink/User-Defined Functions/MATLAB Function", fcnPath, ...
-        "Position", [180 90 300 180]);
-    chart = find(sfroot, "-isa", "Stateflow.EMChart", "Path", char(fcnPath));
-    chart.Script = strjoin([
+    addMatlabFunctionBlock(mdl + "/CellDynamics", [
         "function [xNext, vT, soc] = fcn(x, current, tempC)"
         "prm = bms.defaultCellParams();"
         "[xNext, vT] = bms.cellModelStep(x, current, tempC, prm);"
         "soc = x(1);"
-        ], newline);
-    setDataSize(chart, "x", "[3 1]");
-    setDataSize(chart, "xNext", "[3 1]");
+        ], struct("x", "[3 1]", "xNext", "[3 1]"), [180 90 300 180]);
 
     % 出力
     add_block("simulink/Sinks/Out1", mdl + "/Voltage", "Position", [400 120 430 134]);
@@ -63,9 +57,4 @@ function mdl = buildCellModel(opts)
         root = currentProject().RootFolder;
         save_system(mdl, fullfile(root, "models", mdl + ".slx"));
     end
-end
-
-function setDataSize(chart, name, sz)
-    d = find(chart, "-isa", "Stateflow.Data", "Name", name);
-    d.Props.Array.Size = sz;
 end

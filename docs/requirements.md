@@ -15,4 +15,10 @@
 | REQ-EKF-001 | 初期SOC誤差20%から300秒以内に推定誤差2%以内へ収束する | `SocEstimatorTest/convergesFromWrongInitialSoc` |
 | REQ-EKF-002 | 誤差共分散が対称正定値を保つ（Joseph形式で更新） | `SocEstimatorTest/covarianceStaysSymmetricPositiveDefinite` |
 | REQ-EKF-003 | 収束後の推定誤差RMSEが1%以下 | `SocEstimatorTest/rmseAfterConvergence` |
-| REQ-EKF-004 | Simulinkに組み込めるよう、コード生成に対応した実装とする | Issue #5 で検証 |
+| REQ-EKF-004 | Simulinkモデルと参照実装（m関数）の推定結果が一致する | `SocEstimatorModelTest/matchesReferenceImplementation` |
+
+## システム統合（Issue #5）
+| ID | 要求 | 検証方法 |
+|---|---|---|
+| REQ-SYS-001 | プラント＋センサーノイズ＋推定器の統合環境で、300秒以降の推定誤差が2%以内 | `BmsSystemTest/convergesInClosedLoop` |
+| REQ-SYS-002 | 300秒以降、真値が推定値±3σに収まる割合が95%以上（推定の不確かさが妥当） | `BmsSystemTest/trueSocWithinThreeSigma` |
