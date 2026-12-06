@@ -18,10 +18,8 @@ function [xNext, vT] = cellModelStep(x, current, tempC, prm)
     v1  = x(2);
     v2  = x(3);
 
-    % 温度依存の直列抵抗（アレニウス型：低温ほど大きい）
-    tK    = tempC + 273.15;
-    tRefK = prm.TRefC + 273.15;
-    r0    = prm.R0Ref * exp(prm.ArrheniusB * (1/tK - 1/tRefK));
+    % 温度依存の直列抵抗
+    r0 = bms.seriesResistance(tempC, prm);
 
     % 端子電圧
     vT = bms.ocv(soc, prm) - v1 - v2 - r0 * current;

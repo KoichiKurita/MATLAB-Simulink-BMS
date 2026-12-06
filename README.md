@@ -18,6 +18,11 @@ EV用バッテリー管理システム（BMS）のモデルベース開発ポー
 - MATLAB / Simulink（最新リリース）, Stateflow, Optimization Toolbox, Statistics and Machine Learning Toolbox
 - VS Code + MATLAB拡張, Git Bash, GitHub CLI
 
+## 結果
+### EKFによるSOC推定
+初期SOC誤差20%・電圧センサーノイズ5 mVの条件で、推定値が真値に収束する様子です（`scripts/demoSocEstimation.m` で生成）。
+
+![SOC推定結果](docs/images/soc_estimation.png)
 ## ロードマップ
 - [ ] Phase 0: 環境構築
 - [ ] Phase 1: プラント＋EKF（MIL）
