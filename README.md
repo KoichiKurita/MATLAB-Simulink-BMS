@@ -43,6 +43,11 @@ flowchart LR
 ### EKFによるSOC推定
 初期SOC誤差20%・電圧センサーノイズ5 mVの条件で、推定値が真値に収束する様子です（`scripts/demoSocEstimation.m` で生成）。
 
+### パラメータ同定
+HPPC風のパルス試験データ（電圧ノイズ5 mV）から、`lsqnonlin` で等価回路パラメータを推定した結果です（`scripts/demoParamIdentification.m` で生成）。
+
+![パラメータ同定結果](docs/images/param_identification.png)
+
 ![SOC推定結果](docs/images/soc_estimation.png)
 ## ロードマップ
 - [ ] Phase 0: 環境構築
