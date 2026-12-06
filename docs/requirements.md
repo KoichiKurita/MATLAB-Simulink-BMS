@@ -17,6 +17,12 @@
 | REQ-EKF-003 | 収束後の推定誤差RMSEが1%以下 | `SocEstimatorTest/rmseAfterConvergence` |
 | REQ-EKF-004 | Simulinkモデルと参照実装（m関数）の推定結果が一致する | `SocEstimatorModelTest/matchesReferenceImplementation` |
 
+## パラメータ同定（Issue #3）
+| ID | 要求 | 検証方法 |
+|---|---|---|
+| REQ-ID-001 | ノイズのない試験データから R0・R1・C1・R2・C2 を誤差5%以内で推定する | `IdentifyParamsTest/recoversParamsFromCleanData` |
+| REQ-ID-002 | 5 mVのセンサーノイズがあっても R0 を誤差5%以内で推定し、残差RMSEがノイズと同程度になる | `IdentifyParamsTest/robustToSensorNoise` |
+
 ## システム統合（Issue #5）
 | ID | 要求 | 検証方法 |
 |---|---|---|
