@@ -34,15 +34,45 @@ classdef CellModelTest < matlab.unittest.TestCase
             tc.verifyLessThan(vCold, vWarm);
         end
 
+        function socSaturatesAtZero(tc)
+            % 境界値: 大電流で放電し続けてもSOCは0未満にならない
+            n = 100;
+            out = bms.simulateCell(100 * ones(n, 1), 25 * ones(n, 1), InitialState=[0.01; 0; 0]);
+            tc.verifyGreaterThanOrEqual(out.Soc, 0);
+            tc.verifyEqual(out.Soc(end), 0);
+        end
+
+        function socSaturatesAtOne(tc)
+            % 境界値: 大電流で充電し続けてもSOCは1を超えない
+            n = 100;
+            out = bms.simulateCell(-100 * ones(n, 1), 25 * ones(n, 1), InitialState=[0.99; 0; 0]);
+            tc.verifyLessThanOrEqual(out.Soc, 1);
+            tc.verifyEqual(out.Soc(end), 1);
+        end
+
         function invalidInitialSoc(tc)
             tc.verifyError(@() bms.simulateCell(0, 25, InitialState=[1.5; 0; 0]), ...
                 "bms:simulateCell:socOutOfRange");
         end
 
-        function lengthMismatch(tc)
-            tc.verifyError(@() bms.simulateCell(zeros(3, 1), zeros(2, 1)), ?MException);
+        function negativeInitialSocRejected(tc)
+            % 境界値: 初期SOCが負の場合も拒否する
+            tc.verifyError(@() bms.simulateCell(0, 25, InitialState=[-0.1; 0; 0]), ...
+                "bms:simulateCell:socOutOfRange");
         end
 
+        function lengthMismatch(tc)
+            tc.verifyError(@() bms.simulateCell(zeros(3, 1), zeros(2, 1)), ...
+                "bms:validators:lengthMismatch");
+        end
+
+        function nonFiniteCurrentRejected(tc)
+            tc.verifyError(@() bms.simulateCell([1; NaN], [25; 25]), ...
+                "MATLAB:validators:mustBeFinite");
+        end
+    end
+
+    methods (Test, TestTags = {'Simulink'})
         function simulinkMatchesReference(tc)
             % REQ-CELL-004: Simulinkモデルと参照実装（m関数）の出力が一致する
             mdl = "CellModel";
@@ -52,10 +82,7 @@ classdef CellModelTest < matlab.unittest.TestCase
             load_system(mdl);
             tc.addTeardown(@() close_system(mdl, 0));
 
-            n = 1001;
-            t = (0:n-1).' * tc.Prm.Ts;
-            current = 2.5 * (mod(t, 20) < 10);   % 10秒放電・10秒休止の繰り返し
-            tempC = 25 * ones(n, 1);
+            [t, current, tempC] = bms.pulseScenario(100);
 
             in = Simulink.SimulationInput(mdl);
             in = in.setModelParameter("StopTime", num2str(t(end)));

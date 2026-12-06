@@ -1,14 +1,10 @@
 %DEMOSOCESTIMATION EKFによるSOC推定のデモ（README用の図を docs/images に出力）
 
-prm = bms.defaultCellParams();
-n = round(1000 / prm.Ts) + 1;
-t = (0:n-1).' * prm.Ts;
-current = 2.5 * (mod(t, 20) < 10);
-tempC = 25 * ones(n, 1);
+[t, current, tempC] = bms.pulseScenario(1000);
 truth = bms.simulateCell(current, tempC);
 
 rng(0, "twister");
-vMeas = truth.Voltage + 0.005 * randn(n, 1);
+vMeas = truth.Voltage + 0.005 * randn(size(t));
 
 est = bms.SocEstimator();
 out = est.run(current, vMeas, tempC);
