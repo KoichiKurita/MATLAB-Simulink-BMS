@@ -1,6 +1,6 @@
 # モデリング規約チェック（JMAAB）
 
-Simulink Check の Model Advisor で、JMAAB v6.0 に対応するチェックから39項目を選び、全4モデルに適用しています。
+Simulink Check の Model Advisor で、JMAAB v6.0 に対応するチェックから39項目を選び、全7モデルに適用しています。
 対象のチェックは `scripts/jmaabCheckList.m` で管理し、`runModelAdvisorChecks` で一括実行します。
 
 ## 結果（R2026b、2026-12-27）
@@ -10,7 +10,10 @@ Simulink Check の Model Advisor で、JMAAB v6.0 に対応するチェックか
 | `SocEstimatorModel` | 2 | 0 |
 | `ProtectionModel` | 5 | 0 |
 | `BmsSystem` | 1 | 0 |
-| **合計（156項目中）** | **10** | **0** |
+| `BalanceController` | 0 | 0 |
+| `PackModel` | 0 | 0 |
+| `BalancingSystem` | 0 | 0 |
+| **合計（273項目中）** | **10** | **0** |
 
 ## 修正した内容
 | 規約 | 指摘 | 対応 |
@@ -23,4 +26,5 @@ Simulink Check の Model Advisor で、JMAAB v6.0 に対応するチェックか
 | jc_0770 | 遷移ラベルが始点から離れている | 始点のそばに自動配置 |
 
 モデルはスクリプトから生成しているため、修正はすべて生成スクリプト（`scripts/build*.m`）に反映しています。
-修正後も全79件のテストが合格し、動作が変わっていないことを確認しています。
+修正後も全テストが合格し、動作が変わっていないことを確認しています。
+セルバランスの3モデル（Issue #8）は、最初のチェックから指摘なしで合格しました。

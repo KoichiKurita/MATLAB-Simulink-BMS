@@ -45,3 +45,12 @@
 | REQ-PROT-003 | 0.5秒未満の一時的な異常（ノイズ）では遮断しない | `ProtectionModelTest/shortSpikeDoesNotTrip` |
 | REQ-PROT-004 | 異常確定後は条件が戻っても保持し、リセット入力があり、かつ正常なときだけ復帰する | `ProtectionModelTest/resetRecoversOnlyWhenSafe` |
 | REQ-PROT-005 | 警告は、解消してから1秒継続したら解除する（チャタリング防止） | `ProtectionModelTest/warningClearsAfterRecovery` |
+
+
+## セルバランス（Issue #8）
+| ID | 要求 | 検証方法 |
+|---|---|---|
+| REQ-BAL-001 | 休止時に、3%のSOCばらつきを1500秒以内に1%以下にする | `BalancingFunctionsTest/balancesPack` |
+| REQ-BAL-002 | 放電のオンオフを頻繁に繰り返さない | `BalancingFunctionsTest/doesNotChatter` |
+| REQ-BAL-003 | 許可なし・大電流・低電圧・高温のときは放電しない | `BalancingFunctionsTest/blockedWhenNotAllowed` |
+| REQ-BAL-004 | Simulinkモデルと参照実装（m関数）の結果が一致する | `BalancingModelTest/matchesReferenceImplementation` |
