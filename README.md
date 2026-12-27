@@ -60,9 +60,22 @@ flowchart LR
 |---|---|---|
 | `CellModel` | プラント（2RC等価回路セル） | `bms.cellModelStep` |
 | `SocEstimatorModel` | EKFによるSOC推定 | `bms.ekfStep` |
+| `ProtectionModel` | 保護制御（過電圧・低電圧・過電流・温度） | `bms.evaluateProtection`＋Stateflow |
 | `BmsSystem` | 統合MIL環境 | 上記2モデルのモデル参照＋センサーノイズ |
 
 アルゴリズムはm関数として実装・単体テストし、同じ関数をSimulinkのMATLAB Functionブロックから呼び出しています。m関数とSimulinkモデルの出力一致はバックツーバックテストで確認しています。
+
+### 保護制御の状態遷移（Stateflow）
+```mermaid
+stateDiagram-v2
+  [*] --> Normal
+  Normal --> Fault: 異常が0.5秒継続
+  Normal --> Warning: 警告が0.2秒継続
+  Warning --> Fault: 異常が0.5秒継続
+  Warning --> Normal: 警告の解消が1秒継続
+  Fault --> Normal: リセット かつ 正常
+```
+一瞬のノイズでは遮断しない「デバウンス」、異常確定後に勝手に復帰しない「ラッチ」、警告の出たり消えたりを防ぐ「解除の遅延」を、Stateflowの時相論理（`duration`）で実装しています。
 
 ## 結果
 ### EKFによるSOC推定

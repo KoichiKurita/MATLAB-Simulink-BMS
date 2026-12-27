@@ -35,3 +35,12 @@
 | REQ-NFR-001 | テストは乱数シードを固定し、何度実行しても同じ結果になる | 各テストの `rng(0, "twister")` と後片付け（`addTeardown`） |
 | REQ-NFR-002 | `bms` パッケージの行カバレッジを90%以上に保つ | `runTestsWithCoverage` の `reports/coverage/index.html` |
 | REQ-NFR-003 | 入力の不正値（非有限値・長さ不一致・範囲外）を識別子付きのエラーで拒否する | 各テストの `verifyError`（エラーIDを検証） |
+
+## 保護制御（Issue #7）
+| ID | 要求 | 検証方法 |
+|---|---|---|
+| REQ-PROT-001 | 過電圧・低電圧・過電流・高温・低温を検知し、異常コード（ビット和）で識別する | `ProtectionFunctionsTest/detectsEachFault`、`ProtectionModelTest/detectsAndLatchesFault` |
+| REQ-PROT-002 | 異常が0.5秒継続したら確定してコンタクタを開く（警告経由でも0.8秒以内） | `ProtectionModelTest/detectsAndLatchesFault` |
+| REQ-PROT-003 | 0.5秒未満の一時的な異常（ノイズ）では遮断しない | `ProtectionModelTest/shortSpikeDoesNotTrip` |
+| REQ-PROT-004 | 異常確定後は条件が戻っても保持し、リセット入力があり、かつ正常なときだけ復帰する | `ProtectionModelTest/resetRecoversOnlyWhenSafe` |
+| REQ-PROT-005 | 警告は、解消してから1秒継続したら解除する（チャタリング防止） | `ProtectionModelTest/warningClearsAfterRecovery` |
