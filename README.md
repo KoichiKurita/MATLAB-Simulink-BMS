@@ -28,6 +28,8 @@ demoSocEstimation                 % SOC推定のデモ図を docs/images に出�
 demoParamIdentification           % パラメータ同定のデモ図を docs/images に出力
 buildBalancingModels();           % セルバランスの3モデルを生成
 demoCellBalancing                 % セルバランスのデモ図を docs/images に出力
+runScenarios()                    % 6シナリオを一括実行し、推定精度を表示
+demoEkfRobustness                 % EKFの改善前後を比較
 ```
 
 ## テスト
@@ -37,6 +39,7 @@ demoCellBalancing                 % セルバランスのデモ図を docs/image
 | バックツーバックテスト | Simulinkモデルとm関数の参照実装の出力一致 | `Simulink` |
 | システムテスト | 統合モデル `BmsSystem` での推定精度 | `Simulink` |
 | パラメータ同定テスト | 最適化による同定の精度（実行に時間がかかる） | `Slow` |
+| シナリオ・異常系テスト | 運転シナリオ、過放電・過充電、初期SOC・ノイズ・電流誤差への頑健性、境界値 | 一部 `Simulink` |
 
 ```matlab
 runTestsWithCoverage();                                 % 全テスト＋カバレッジ
@@ -100,6 +103,26 @@ stateDiagram-v2
 ## 結果
 ### EKFによるSOC推定
 初期SOC誤差20%・電圧センサーノイズ5 mVの条件で、推定値が真値に収束する様子です（`scripts/demoSocEstimation.m` で生成）。
+
+### シナリオテストで見つけた弱点と改善
+初期SOCを変えて試したところ、当初のEKFは、実際のSOCが中〜低域のときに大きく外れることが分かりました。OCV-SOC特性の非線形性により、最初の補正が不正確なまま、推定の不確かさだけが小さくなることが原因でした。
+
+観測のたびに線形化をやり直す**反復EKF**に変え、観測ノイズの設定にモデル誤差を見込むことで、初期SOC 10〜98%の全域で誤差1%以内に改善しました（`scripts/demoEkfRobustness.m` で生成）。
+
+![EKFの頑健性](docs/images/ekf_robustness.png)
+
+統合モデル `BmsSystem` での運転シナリオ別の結果（300秒以降）：
+
+| シナリオ | 最大誤差 [%] | RMSE [%] |
+|---|---|---|
+| 休止 | 0.043 | 0.028 |
+| 1C定電流放電 | 0.037 | 0.018 |
+| パルス放電 | 0.022 | 0.007 |
+| 市街地走行を模した加減速 | 0.068 | 0.045 |
+| 低温（-10 °C） | 0.039 | 0.013 |
+| 高温（45 °C） | 0.052 | 0.028 |
+
+セルのパラメータが既知で、電圧ノイズが5 mVのシミュレーション上の値です。
 
 ### パラメータ同定
 HPPC風のパルス試験データ（電圧ノイズ5 mV）から、`lsqnonlin` で等価回路パラメータを推定した結果です（`scripts/demoParamIdentification.m` で生成）。

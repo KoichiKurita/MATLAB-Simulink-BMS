@@ -19,13 +19,19 @@ function [xNext, PNext, socEst, vPred] = ekfStep(x, P, current, vMeas, tempC, pr
 
     r0 = bms.seriesResistance(tempC, prm);
 
-    % --- 観測更新 ---
+    % --- 観測更新（反復EKF：更新後の推定値で線形化をやり直す） ---
     vPred = bms.ocv(x(1), prm) - x(2) - x(3) - r0 * current;
-    H = [bms.ocvSlope(x(1), prm), -1, -1];
-    S = H * P * H.' + ekf.R;
-    K = P * H.' / S;
-    x = x + K * (vMeas - vPred);
-    x(1) = min(max(x(1), 0), 1);
+    xPrior = x;
+    H = zeros(1, 3);
+    K = zeros(3, 1);
+    for i = 1:ekf.NumIter
+        h = bms.ocv(x(1), prm) - x(2) - x(3) - r0 * current;
+        H = [bms.ocvSlope(x(1), prm), -1, -1];
+        S = H * P * H.' + ekf.R;
+        K = P * H.' / S;
+        x = xPrior + K * (vMeas - h - H * (xPrior - x));
+        x(1) = min(max(x(1), 0), 1);
+    end
 
     % Joseph形式で共分散を更新（数値誤差で対称正定値が崩れるのを防ぐ）
     IKH = eye(3) - K * H;
