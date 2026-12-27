@@ -24,14 +24,15 @@ function mdl = buildCellModel(opts)
 
     % 入力
     add_block("simulink/Sources/In1", mdl + "/Current", ...
-        "SampleTime", ts, "Position", [40 115 70 129]);
+        "SampleTime", ts, "Position", [40 143 70 157]);
     add_block("simulink/Sources/In1", mdl + "/Temperature", ...
-        "SampleTime", ts, "Position", [40 155 70 169]);
+        "SampleTime", ts, "Position", [40 183 70 197]);
+    assignin(get_param(mdl, "ModelWorkspace"), "CellInitState", [0.9; 0; 0]);
 
     % 状態保持（フィードバック）
     add_block("simulink/Discrete/Unit Delay", mdl + "/State", ...
-        "InitialCondition", "[0.9; 0; 0]", "SampleTime", ts, ...
-        "Orientation", "left", "Position", [220 20 260 50]);
+        "InitialCondition", "CellInitState", "SampleTime", ts, ...
+        "Orientation", "left", "Position", [230 20 270 50]);
 
     % セルダイナミクス（m関数を呼び出す）
     addMatlabFunctionBlock(mdl + "/CellDynamics", [
@@ -39,11 +40,11 @@ function mdl = buildCellModel(opts)
         "prm = bms.defaultCellParams();"
         "[xNext, vT] = bms.cellModelStep(x, current, tempC, prm);"
         "soc = x(1);"
-        ], struct("x", "[3 1]", "xNext", "[3 1]"), [180 90 300 180]);
+        ], struct("x", "[3 1]", "xNext", "[3 1]"), [180 90 320 210]);
 
     % 出力
-    add_block("simulink/Sinks/Out1", mdl + "/Voltage", "Position", [400 120 430 134]);
-    add_block("simulink/Sinks/Out1", mdl + "/SOC", "Position", [400 150 430 164]);
+    add_block("simulink/Sinks/Out1", mdl + "/Voltage", "Position", [400 143 430 157]);
+    add_block("simulink/Sinks/Out1", mdl + "/SOC", "Position", [400 183 430 197]);
 
     % 結線
     add_line(mdl, "State/1",        "CellDynamics/1", "autorouting", "on");
@@ -52,6 +53,9 @@ function mdl = buildCellModel(opts)
     add_line(mdl, "CellDynamics/1", "State/1",        "autorouting", "on");
     add_line(mdl, "CellDynamics/2", "Voltage/1",      "autorouting", "on");
     add_line(mdl, "CellDynamics/3", "SOC/1",          "autorouting", "on");
+
+    addModelDescription(mdl, "セル電流 [A]（放電が正）、セル温度 [degC]", ...
+        "2RC等価回路によるリチウムイオンセルモデル", "端子電圧 [V]、SOC [-]", [40 250]);
 
     if opts.Save
         root = currentProject().RootFolder;

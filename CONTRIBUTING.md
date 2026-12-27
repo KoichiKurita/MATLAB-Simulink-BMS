@@ -17,4 +17,4 @@
 ## チェック項目
 - `runTestsWithCoverage()` がすべて通り、`bms` パッケージの行カバレッジが90%以上
 - Code Analyzer の警告ゼロ
-- モデルを変更したら Model Advisor を確認
+- モデルを変更したら `runModelAdvisorChecks()` を実行し、指摘がないことを確認

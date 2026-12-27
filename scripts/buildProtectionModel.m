@@ -23,10 +23,10 @@ function mdl = buildProtectionModel(opts)
         "SaveOutput", "on", "SaveFormat", "Dataset");
 
     % 入力
-    inputs = ["CellVoltage" "Current" "Temperature" "Reset"];
+    inputs = ["CellVoltage" "Current" "Temperature" "ResetRequest"];
     for k = 1:numel(inputs)
         add_block("simulink/Sources/In1", mdl + "/" + inputs(k), "SampleTime", ts, ...
-            "Interpolate", "off", "Position", [40, 60 + 50*k, 70, 74 + 50*k]);
+            "Interpolate", "off", "Position", [40, 63 + 60*k, 70, 77 + 60*k]);
     end
 
     % しきい値判定（m関数を呼び出す）
@@ -34,11 +34,12 @@ function mdl = buildProtectionModel(opts)
         "function [isWarn, isFault, faultCode] = fcn(vCell, current, tempC)"
         "pp = bms.defaultProtectionParams();"
         "[isWarn, isFault, faultCode] = bms.evaluateProtection(vCell, current, tempC, pp);"
-        ], struct(), [150 100 290 210]);
+        ], struct(), [150 100 290 280]);
 
     % 状態遷移（Stateflow）
     chartPath = mdl + "/ProtectionLogic";
-    add_block("sflib/Chart", chartPath, "Position", [380 100 540 260]);
+    add_block("sflib/Chart", chartPath, "Position", [400 100 580 340]);
+    set_param(chartPath, "ContentPreviewEnabled", "off");
     chart = find(sfroot, "-isa", "Stateflow.Chart", "Path", char(chartPath));
     chart.ActionLanguage = "MATLAB";
 
@@ -46,41 +47,53 @@ function mdl = buildProtectionModel(opts)
     addChartData(chart, "isWarn",       "Input");
     addChartData(chart, "isFault",      "Input");
     addChartData(chart, "faultCode",    "Input");
-    addChartData(chart, "reset",        "Input");
+    addChartData(chart, "resetRequest", "Input");
     addChartData(chart, "contactor",    "Output", "double");
     addChartData(chart, "bmsState",     "Output", "double");
     addChartData(chart, "latchedFault", "Output", "double");
 
-    % 状態（bmsState: 0=Normal, 1=Warning, 2=Fault）
-    sNormal  = addState(chart, "Normal", ...
-        ["contactor = 1;" "bmsState = 0;" "latchedFault = 0;"], [50 50 140 80]);
-    sWarning = addState(chart, "Warning", ...
-        ["contactor = 1;" "bmsState = 1;"], [350 50 140 80]);
-    sFault   = addState(chart, "Fault", ...
-        ["contactor = 0;" "bmsState = 2;" "latchedFault = faultCode;"], [200 250 140 80]);
+    % 名前付き定数（チャート内に数値を直接書かない：jc_0702）
+    addChartConstant(chart, "STATE_NORMAL",     0);
+    addChartConstant(chart, "STATE_WARNING",    1);
+    addChartConstant(chart, "STATE_FAULT",      2);
+    addChartConstant(chart, "CONTACTOR_OPEN",   0);
+    addChartConstant(chart, "CONTACTOR_CLOSED", 1);
+    addChartConstant(chart, "NO_FAULT",         0);
+    addChartConstant(chart, "RESET_THRESHOLD",  0.5);
+    addChartConstant(chart, "WARN_DEBOUNCE_S",  pp.WarnDebounceS);
+    addChartConstant(chart, "FAULT_DEBOUNCE_S", pp.FaultDebounceS);
+    addChartConstant(chart, "WARN_CLEAR_S",     pp.WarnClearS);
+
+    % 状態（遷移線を縦横にそろえるため、Fault を横長にする：db_0129）
+    sNormal  = addState(chart, "Normal", ["contactor = CONTACTOR_CLOSED;" ...
+        "bmsState = STATE_NORMAL;" "latchedFault = NO_FAULT;"], [260 60 200 100]);
+    sWarning = addState(chart, "Warning", ["contactor = CONTACTOR_CLOSED;" ...
+        "bmsState = STATE_WARNING;"], [780 60 200 100]);
+    sFault   = addState(chart, "Fault", ["contactor = CONTACTOR_OPEN;" ...
+        "bmsState = STATE_FAULT;" "latchedFault = faultCode;"], [260 330 720 100]);
 
     % 既定の遷移
     dt = Stateflow.Transition(chart);
     dt.Destination = sNormal;
     dt.DestinationOClock = 0;
-    x = sNormal.Position(1) + sNormal.Position(3) / 2;
-    y = sNormal.Position(2) - 30;
-    dt.SourceEndpoint = [x y];
-    dt.MidPoint = [x y + 15];
+    tip = dt.DestinationEndpoint;
+    dt.SourceEndpoint = tip - [0 30];
+    dt.MidPoint = tip - [0 15];
 
     % 遷移（同じ遷移元からは作成順に評価される：異常を警告より先に判定する）
-    fault = sprintf("[duration(isFault) >= %g]", pp.FaultDebounceS);
-    addTransition(chart, sNormal,  sFault,   fault, 6, 9);
-    addTransition(chart, sNormal,  sWarning, sprintf("[duration(isWarn) >= %g]", pp.WarnDebounceS), 2, 10);
-    addTransition(chart, sWarning, sFault,   fault, 6, 3);
-    addTransition(chart, sWarning, sNormal,  sprintf("[duration(~isWarn) >= %g]", pp.WarnClearS), 8, 4);
-    addTransition(chart, sFault,   sNormal,  "[reset > 0.5 && ~isWarn]", 12, 6);
+    % 最後の2つの引数は、線の始点と終点の座標
+    toFault = "[duration(isFault) >= FAULT_DEBOUNCE_S]";
+    addTransition(chart, sNormal,  sFault,   toFault, [420 160], [420 330]);
+    addTransition(chart, sNormal,  sWarning, "[duration(isWarn) >= WARN_DEBOUNCE_S]", [460 85], [780 85]);
+    addTransition(chart, sWarning, sFault,   toFault, [880 160], [880 330]);
+    addTransition(chart, sWarning, sNormal,  "[duration(~isWarn) >= WARN_CLEAR_S]", [780 135], [460 135]);
+    addTransition(chart, sFault,   sNormal,  "[resetRequest > RESET_THRESHOLD && ~isWarn]", [320 330], [320 160]);
 
     % 出力
     outputs = ["Contactor" "BmsState" "FaultCode"];
     for k = 1:numel(outputs)
         add_block("simulink/Sinks/Out1", mdl + "/" + outputs(k), ...
-            "Position", [620, 100 + 50*k, 650, 114 + 50*k]);
+            "Position", [660, 53 + 80*k, 690, 67 + 80*k]);
     end
 
     % 結線
@@ -90,10 +103,13 @@ function mdl = buildProtectionModel(opts)
     add_line(mdl, "Thresholds/1",  "ProtectionLogic/1", "autorouting", "on");
     add_line(mdl, "Thresholds/2",  "ProtectionLogic/2", "autorouting", "on");
     add_line(mdl, "Thresholds/3",  "ProtectionLogic/3", "autorouting", "on");
-    add_line(mdl, "Reset/1",       "ProtectionLogic/4", "autorouting", "on");
+    add_line(mdl, "ResetRequest/1", "ProtectionLogic/4", "autorouting", "on");
     for k = 1:numel(outputs)
         add_line(mdl, "ProtectionLogic/" + k, outputs(k) + "/1", "autorouting", "on");
     end
+
+    addModelDescription(mdl, "セル電圧 [V]、セル電流 [A]、セル温度 [degC]、リセット要求", ...
+        "しきい値判定と状態遷移による保護制御", "コンタクタ指令、BMS状態、異常コード", [40 390]);
 
     if opts.Save
         root = currentProject().RootFolder;
@@ -122,11 +138,49 @@ function s = addState(chart, name, entryLines, position)
     s.Position = position;
 end
 
-function t = addTransition(chart, src, dst, label, srcClock, dstClock)
+function addChartConstant(chart, name, value)
+    d = Stateflow.Data(chart);
+    d.Name = name;
+    d.Scope = "Constant";
+    d.DataType = "double";
+    d.Props.InitialValue = char(string(value));
+end
+
+function t = addTransition(chart, src, dst, label, from, to)
     t = Stateflow.Transition(chart);
     t.Source = src;
     t.Destination = dst;
     t.LabelString = label;
-    t.SourceOClock = srcClock;
-    t.DestinationOClock = dstClock;
+    t.DestinationOClock = toClock(dst, to);
+    t.SourceOClock = toClock(src, from);
+    t.MidPoint = (t.SourceEndpoint + t.DestinationEndpoint) / 2;   % 実際の両端から計算し、線の曲がりを防ぐ
+
+    % ラベルは始点のそばに置く（jc_0770）
+    sz = t.LabelPosition(3:4);
+    dirXY = sign(to - from);
+    if dirXY(1) > 0          % 右向き：線の上
+        xy = from + [8, -4 - sz(2)];
+    elseif dirXY(1) < 0      % 左向き：線の下
+        xy = from + [-8 - sz(1), 4];
+    elseif dirXY(2) > 0      % 下向き：線の右
+        xy = from + [8, 8];
+    else                     % 上向き：線の左
+        xy = from + [-8 - sz(1), -8 - sz(2)];
+    end
+    t.LabelPosition = [xy, sz];
+end
+
+function c = toClock(state, pt)
+    % 状態の辺の上の座標を、OClock（時計の文字盤の位置）に変換する
+    half = state.Position(3:4) / 2;
+    d = (pt - (state.Position(1:2) + half)) ./ half;
+    if d(2) <= -1
+        c = mod(1.5 * d(1), 12);   % 上辺
+    elseif d(2) >= 1
+        c = 6 - 1.5 * d(1);        % 下辺
+    elseif d(1) >= 1
+        c = 3 + 1.5 * d(2);        % 右辺
+    else
+        c = 9 - 1.5 * d(2);        % 左辺
+    end
 end

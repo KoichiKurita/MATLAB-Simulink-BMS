@@ -37,44 +37,55 @@ function mdl = buildBmsSystem(opts)
 
     % 入力（走行パターン）
     add_block("simulink/Sources/In1", mdl + "/Current", "SampleTime", ts, ...
-        "Interpolate", "off", "Position", [40 100 70 114]);
+        "Interpolate", "off", "Position", [40 143 70 157]);
     add_block("simulink/Sources/In1", mdl + "/Temperature", "SampleTime", ts, ...
-        "Interpolate", "off", "Position", [40 200 70 214]);
+        "Interpolate", "off", "Position", [40 203 70 217]);
 
     % プラント（モデル参照）
     add_block("simulink/Ports & Subsystems/Model", mdl + "/Plant", ...
-        "ModelName", "CellModel", "Position", [150 90 270 220]);
+        "ModelName", "CellModel", "Position", [160 120 300 240]);
 
     % 電圧センサー（真値＋ガウスノイズ）
     add_block("simulink/Sources/Random Number", mdl + "/VoltageNoise", ...
         "Mean", "0", "Variance", num2str(opts.NoiseStdV^2), ...
         "Seed", num2str(opts.NoiseSeed), "SampleTime", ts, ...
-        "Position", [300 20 330 50]);
+        "Position", [320 10 350 40]);
     add_block("simulink/Math Operations/Sum", mdl + "/VoltageSensor", ...
-        "Inputs", "++", "Position", [360 100 380 120]);
+        "IconShape", "rectangular", "Inputs", "++", "Position", [380 120 410 160]);
 
     % 推定器（モデル参照）
     add_block("simulink/Ports & Subsystems/Model", mdl + "/Estimator", ...
-        "ModelName", "SocEstimatorModel", "Position", [450 90 570 220]);
+        "ModelName", "SocEstimatorModel", "Position", [480 50 620 230]);
 
     % 出力（作成順がポート番号になる）
-    add_block("simulink/Sinks/Out1", mdl + "/SocTrue",     "Position", [650 240 680 254]);
-    add_block("simulink/Sinks/Out1", mdl + "/SocEst",      "Position", [650 110 680 124]);
-    add_block("simulink/Sinks/Out1", mdl + "/SocStd",      "Position", [650 180 680 194]);
-    add_block("simulink/Sinks/Out1", mdl + "/VoltageMeas", "Position", [650 40 680 54]);
+    add_block("simulink/Sinks/Out1", mdl + "/SocTrue",     "Position", [700 273 730 287]);
+    add_block("simulink/Sinks/Out1", mdl + "/SocEst",      "Position", [700 88 730 102]);
+    add_block("simulink/Sinks/Out1", mdl + "/SocStd",      "Position", [700 178 730 192]);
+    add_block("simulink/Sinks/Out1", mdl + "/VoltageMeas", "Position", [700 13 730 27]);
+
+    % ブロック内のプレビューは端子名と重なるため非表示にする
+    set_param(mdl + "/Plant",     "ContentPreviewEnabled", "off");
+    set_param(mdl + "/Estimator", "ContentPreviewEnabled", "off");
 
     % 結線
     add_line(mdl, "Current/1",       "Plant/1",         "autorouting", "on");
     add_line(mdl, "Temperature/1",   "Plant/2",         "autorouting", "on");
     add_line(mdl, "Current/1",       "Estimator/1",     "autorouting", "on");
-    add_line(mdl, "Temperature/1",   "Estimator/3",     "autorouting", "on");
-    add_line(mdl, "Plant/1",         "VoltageSensor/1", "autorouting", "on");
-    add_line(mdl, "VoltageNoise/1",  "VoltageSensor/2", "autorouting", "on");
+    % Plant のブロック名を避けて、下側を通す
+    ports = get_param(mdl + "/Estimator", "PortHandles");
+    p = get_param(ports.Inport(3), "Position");
+    add_line(mdl, [130 210; 130 270; 450 270; 450 p(2); p]);
+    add_line(mdl, "VoltageNoise/1",  "VoltageSensor/1", "autorouting", "on");
+    add_line(mdl, "Plant/1",         "VoltageSensor/2", "autorouting", "on");
     add_line(mdl, "VoltageSensor/1", "Estimator/2",     "autorouting", "on");
     add_line(mdl, "VoltageSensor/1", "VoltageMeas/1",   "autorouting", "on");
     add_line(mdl, "Plant/2",         "SocTrue/1",       "autorouting", "on");
     add_line(mdl, "Estimator/1",     "SocEst/1",        "autorouting", "on");
     add_line(mdl, "Estimator/2",     "SocStd/1",        "autorouting", "on");
+
+    addModelDescription(mdl, "セル電流 [A]、セル温度 [degC]", ...
+        "プラント、電圧センサー、SOC推定を統合したMIL環境", ...
+        "SOC真値、SOC推定値、推定の標準偏差、電圧測定値 [V]", [40 320]);
 
     if opts.Save
         root = currentProject().RootFolder;
