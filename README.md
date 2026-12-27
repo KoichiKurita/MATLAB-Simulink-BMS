@@ -43,6 +43,13 @@ runTestsWithCoverage(ExcludeTags=["Simulink" "Slow"]);  % m関数の単体テス
 結果は `reports/` に出力されます（JUnit形式のテスト結果、Cobertura形式のカバレッジ、HTMLレポート）。
 `bms` パッケージのカバレッジは、関数・ステートメント・判定・条件・MC/DC のすべてで100%です。
 
+### モデリング規約チェック
+JMAAB規約の39項目を全4モデルに適用し、10件の指摘をすべて修正しました（[詳細](docs/model-advisor.md)）。
+
+```matlab
+runModelAdvisorChecks();   % Simulink Check が必要
+```
+
 ## アーキテクチャ
 コンポーネントごとにモデルを分け、統合モデルからモデル参照で組み合わせています。各モデルはスクリプト（`scripts/build*.m`）から生成するため、構造の再現と差分レビューができます。
 
@@ -64,6 +71,14 @@ flowchart LR
 | `BmsSystem` | 統合MIL環境 | 上記2モデルのモデル参照＋センサーノイズ |
 
 アルゴリズムはm関数として実装・単体テストし、同じ関数をSimulinkのMATLAB Functionブロックから呼び出しています。m関数とSimulinkモデルの出力一致はバックツーバックテストで確認しています。
+
+**統合モデル `BmsSystem`**
+
+![BmsSystem](docs/images/model_BmsSystem.png)
+
+**保護制御のStateflowチャート**
+
+![ProtectionLogic](docs/images/chart_ProtectionLogic.png)
 
 ### 保護制御の状態遷移（Stateflow）
 ```mermaid

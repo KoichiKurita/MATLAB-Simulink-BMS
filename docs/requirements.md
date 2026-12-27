@@ -35,6 +35,7 @@
 | REQ-NFR-001 | テストは乱数シードを固定し、何度実行しても同じ結果になる | 各テストの `rng(0, "twister")` と後片付け（`addTeardown`） |
 | REQ-NFR-002 | `bms` パッケージの行カバレッジを90%以上に保つ | `runTestsWithCoverage` の `reports/coverage/index.html` |
 | REQ-NFR-003 | 入力の不正値（非有限値・長さ不一致・範囲外）を識別子付きのエラーで拒否する | 各テストの `verifyError`（エラーIDを検証） |
+| REQ-NFR-004 | 全モデルが、選定したJMAAB規約チェック39項目に指摘なしで合格する | `runModelAdvisorChecks`（結果は [model-advisor.md](model-advisor.md)） |
 
 ## 保護制御（Issue #7）
 | ID | 要求 | 検証方法 |

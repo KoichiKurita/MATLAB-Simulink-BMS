@@ -23,19 +23,22 @@ function mdl = buildSocEstimatorModel(opts)
 
     % 入力
     add_block("simulink/Sources/In1", mdl + "/Current", "SampleTime", ts, ...
-        "Interpolate", "off", "Position", [40 115 70 129]);
+        "Interpolate", "off", "Position", [40 233 70 247]);
     add_block("simulink/Sources/In1", mdl + "/VoltageMeas", "SampleTime", ts, ...
-        "Interpolate", "off", "Position", [40 155 70 169]);
+        "Interpolate", "off", "Position", [40 273 70 287]);
     add_block("simulink/Sources/In1", mdl + "/Temperature", "SampleTime", ts, ...
-        "Interpolate", "off", "Position", [40 195 70 209]);
+        "Interpolate", "off", "Position", [40 313 70 327]);
 
     % 推定状態と誤差共分散の保持
+    ws = get_param(mdl, "ModelWorkspace");
+    assignin(ws, "EkfInitState", ekf.X0);
+    assignin(ws, "EkfInitCov",   ekf.P0);
     add_block("simulink/Discrete/Unit Delay", mdl + "/StateX", ...
-        "InitialCondition", mat2str(ekf.X0), "SampleTime", ts, ...
-        "Orientation", "left", "Position", [230 10 270 40]);
+        "InitialCondition", "EkfInitState", "SampleTime", ts, ...
+        "Orientation", "left", "Position", [260 20 300 50]);
     add_block("simulink/Discrete/Unit Delay", mdl + "/StateP", ...
-        "InitialCondition", mat2str(ekf.P0), "SampleTime", ts, ...
-        "Orientation", "left", "Position", [230 50 270 80]);
+        "InitialCondition", "EkfInitCov", "SampleTime", ts, ...
+        "Orientation", "left", "Position", [260 80 300 110]);
 
     % EKF本体（m関数を呼び出す）
     addMatlabFunctionBlock(mdl + "/EKF", [
@@ -45,11 +48,11 @@ function mdl = buildSocEstimatorModel(opts)
         "[xNext, PNext, socEst] = bms.ekfStep(x, P, current, vMeas, tempC, prm, ekf);"
         "socStd = sqrt(max(PNext(1, 1), 0));"
         ], struct("x", "[3 1]", "P", "[3 3]", "xNext", "[3 1]", "PNext", "[3 3]"), ...
-        [180 100 320 230]);
+        [200 140 360 340]);
 
     % 出力
-    add_block("simulink/Sinks/Out1", mdl + "/SocEst", "Position", [420 130 450 144]);
-    add_block("simulink/Sinks/Out1", mdl + "/SocStd", "Position", [420 180 450 194]);
+    add_block("simulink/Sinks/Out1", mdl + "/SocEst", "Position", [460 258 490 272]);
+    add_block("simulink/Sinks/Out1", mdl + "/SocStd", "Position", [460 308 490 322]);
 
     % 結線
     add_line(mdl, "StateX/1",      "EKF/1",    "autorouting", "on");
@@ -61,6 +64,9 @@ function mdl = buildSocEstimatorModel(opts)
     add_line(mdl, "EKF/2",         "StateP/1", "autorouting", "on");
     add_line(mdl, "EKF/3",         "SocEst/1", "autorouting", "on");
     add_line(mdl, "EKF/4",         "SocStd/1", "autorouting", "on");
+
+    addModelDescription(mdl, "セル電流 [A]、端子電圧の測定値 [V]、セル温度 [degC]", ...
+        "拡張カルマンフィルタによるSOC推定", "SOC推定値 [-]、推定の標準偏差 [-]", [40 380]);
 
     if opts.Save
         root = currentProject().RootFolder;
