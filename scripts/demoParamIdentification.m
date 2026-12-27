@@ -27,7 +27,7 @@ plot(ax1, t, vMeas, ".", "Color", [0.6 0.6 0.6], "MarkerSize", 2);
 hold(ax1, "on");
 plot(ax1, t, fitted.Voltage, "b", "LineWidth", 1.2);
 ylabel(ax1, "端子電圧 [V]");
-legend(ax1, "測定値（ノイズあり）", "同定モデル", "Location", "southwest");
+legend(ax1, "測定値（ノイズあり）", "同定モデル", "Location", "northeast");
 grid(ax1, "on");
 
 ax2 = nexttile(tl);

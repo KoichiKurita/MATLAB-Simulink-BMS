@@ -7,7 +7,8 @@ function details = runModelAdvisorChecks(opts)
 %     Models  対象モデル名（既定: 全4モデル）
 
     arguments
-        opts.Models (1,:) string = ["CellModel" "SocEstimatorModel" "ProtectionModel" "BmsSystem"]
+        opts.Models (1,:) string = ["CellModel" "SocEstimatorModel" "ProtectionModel" "BmsSystem" ...
+            "BalanceController" "PackModel" "BalancingSystem"]
     end
 
     root = currentProject().RootFolder;

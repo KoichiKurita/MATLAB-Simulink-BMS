@@ -66,6 +66,8 @@ function mdl = buildBmsSystem(opts)
     % ブロック内のプレビューは端子名と重なるため非表示にする
     set_param(mdl + "/Plant",     "ContentPreviewEnabled", "off");
     set_param(mdl + "/Estimator", "ContentPreviewEnabled", "off");
+    set_param(mdl + "/Plant",     "SimulationMode", "Normal");
+    set_param(mdl + "/Estimator", "SimulationMode", "Normal");
 
     % 結線
     add_line(mdl, "Current/1",       "Plant/1",         "autorouting", "on");

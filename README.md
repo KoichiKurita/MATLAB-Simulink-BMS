@@ -17,7 +17,7 @@ EV用バッテリー管理システム（BMS）のモデルベース開発ポー
 ## 開発環境
 - MATLAB / Simulink（最新リリース）, Stateflow, Optimization Toolbox, Statistics and Machine Learning Toolbox
 - VS Code + MATLAB拡張, Git Bash, GitHub CLI
-- 
+
 ## 動かし方
 ```matlab
 openProject("MATLAB-Simulink-BMS.prj");
@@ -69,6 +69,9 @@ flowchart LR
 | `SocEstimatorModel` | EKFによるSOC推定 | `bms.ekfStep` |
 | `ProtectionModel` | 保護制御（過電圧・低電圧・過電流・温度） | `bms.evaluateProtection`＋Stateflow |
 | `BmsSystem` | 統合MIL環境 | 上記2モデルのモデル参照＋センサーノイズ |
+| `PackModel` | 直列4セルのパック（放電抵抗つき） | `bms.packModelStep` |
+| `BalanceController` | パッシブセルバランス制御 | `bms.balanceControl` |
+| `BalancingSystem` | セルバランスの閉ループ環境 | 上記2モデルのモデル参照 |
 
 アルゴリズムはm関数として実装・単体テストし、同じ関数をSimulinkのMATLAB Functionブロックから呼び出しています。m関数とSimulinkモデルの出力一致はバックツーバックテストで確認しています。
 
@@ -102,6 +105,12 @@ HPPC風のパルス試験データ（電圧ノイズ5 mV）から、`lsqnonlin` 
 ![パラメータ同定結果](docs/images/param_identification.png)
 
 ![SOC推定結果](docs/images/soc_estimation.png)
+
+### セルバランス
+4セルのSOCのばらつき（3%）を、電圧の高いセルを抵抗で放電してそろえた結果です（`scripts/demoCellBalancing.m` で生成）。
+
+![セルバランス結果](docs/images/cell_balancing.png)
+
 ## ロードマップ
 - [x] Phase 0: 環境構築
 - [x] Phase 1: プラント＋EKF（MIL） — [v0.1.0](https://github.com/KoichiKurita/MATLAB-Simulink-BMS/releases/tag/v0.1.0)

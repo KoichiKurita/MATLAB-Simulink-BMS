@@ -3,7 +3,8 @@ function exportModelImages()
 
     outDir = fullfile(currentProject().RootFolder, "docs", "images");
 
-    for mdl = ["CellModel" "SocEstimatorModel" "ProtectionModel" "BmsSystem"]
+    for mdl = ["CellModel" "SocEstimatorModel" "ProtectionModel" "BmsSystem" ...
+            "BalanceController" "PackModel" "BalancingSystem"]
         load_system(mdl);
         print("-s" + mdl, "-dpng", "-r150", fullfile(outDir, "model_" + mdl + ".png"));
     end
