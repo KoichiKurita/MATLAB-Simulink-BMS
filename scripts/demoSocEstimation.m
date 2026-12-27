@@ -24,7 +24,8 @@ grid(ax1, "on");
 
 ax2 = nexttile(tl);
 plot(ax2, t, (out.Soc - truth.Soc) * 100);
-yline(ax2, [-2 2], "r--");
+yline(ax2, [-1 1], "r--");
+ylim(ax2, [-1.5 1.5]);
 ylabel(ax2, "推定誤差 [%]");
 xlabel(ax2, "時間 [s]");
 grid(ax2, "on");
