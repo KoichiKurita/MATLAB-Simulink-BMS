@@ -26,6 +26,8 @@ open_system("BmsSystem")
 runTestsWithCoverage();           % 全テストとカバレッジ
 demoSocEstimation                 % SOC推定のデモ図を docs/images に出力
 demoParamIdentification           % パラメータ同定のデモ図を docs/images に出力
+buildBalancingModels();           % セルバランスの3モデルを生成
+demoCellBalancing                 % セルバランスのデモ図を docs/images に出力
 ```
 
 ## テスト
@@ -44,7 +46,7 @@ runTestsWithCoverage(ExcludeTags=["Simulink" "Slow"]);  % m関数の単体テス
 `bms` パッケージのカバレッジは、関数・ステートメント・判定・条件・MC/DC のすべてで100%です。
 
 ### モデリング規約チェック
-JMAAB規約の39項目を全4モデルに適用し、10件の指摘をすべて修正しました（[詳細](docs/model-advisor.md)）。
+JMAAB規約の39項目を全7モデルに適用し、見つかった10件の指摘をすべて修正しました（[詳細](docs/model-advisor.md)）。
 
 ```matlab
 runModelAdvisorChecks();   % Simulink Check が必要
