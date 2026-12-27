@@ -54,3 +54,13 @@
 | REQ-BAL-002 | 放電のオンオフを頻繁に繰り返さない | `BalancingFunctionsTest/doesNotChatter` |
 | REQ-BAL-003 | 許可なし・大電流・低電圧・高温のときは放電しない | `BalancingFunctionsTest/blockedWhenNotAllowed` |
 | REQ-BAL-004 | Simulinkモデルと参照実装（m関数）の結果が一致する | `BalancingModelTest/matchesReferenceImplementation` |
+
+
+## シナリオ・異常系（Issue #9）
+| ID | 要求 | 検証方法 |
+|---|---|---|
+| REQ-SCN-001 | 6種類の運転シナリオで、300秒以降の推定誤差が1%以内、±3σに95%以上が収まる | `ScenarioTest/estimatesAccurately` |
+| REQ-SCN-002 | 実際の初期SOC（10〜98%）によらず、300秒以降の推定誤差が1%以内 | `EstimatorRobustnessTest/convergesFromAnySoc` |
+| REQ-SCN-003 | 電圧ノイズ20 mV、電流のずれ0.1 Aのそれぞれで、推定誤差が1%以内 | `EstimatorRobustnessTest/toleratesHighVoltageNoise`、`toleratesCurrentOffset` |
+| REQ-SCN-004 | 過放電・過充電で、しきい値を超えてから0.8秒以内に遮断する | `ProtectionScenarioTest/tripsOnCellVoltage` |
+| REQ-SCN-005 | しきい値ちょうどでは異常とせず、超えたら異常とする | `ProtectionBoundaryTest/faultsOnlyBeyondLimit` |
