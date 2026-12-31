@@ -70,3 +70,8 @@
 |---|---|---|
 | REQ-DASH-001 | テスト結果とシミュレーション結果を、生成日時・コミット・リリースとともにJSONで出力する | `DashboardExportTest/writesDataAndMeta` |
 | REQ-DASH-002 | mainの全チェックが成功したときだけ、最新の結果をGitHub Pagesに公開する | `ci.yml` の `deploy` ジョブ（`needs` と `if` の条件） |
+
+## セキュリティ（Issue #15）
+| ID | 要求 | 検証方法 |
+|---|---|---|
+| REQ-SEC-001 | リスク値3以上の脅威に目標と対策を定め、実装済みの対策にはテストを対応づける | `TaraTest/highRisksHaveGoalAndControl`、`TaraTest/implementedControlsHaveTests` |
