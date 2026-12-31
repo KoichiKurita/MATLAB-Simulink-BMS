@@ -1,6 +1,7 @@
 # MATLAB-Simulink-BMS
 
 [![CI](https://github.com/KoichiKurita/MATLAB-Simulink-BMS/actions/workflows/ci.yml/badge.svg)](https://github.com/KoichiKurita/MATLAB-Simulink-BMS/actions/workflows/ci.yml)
+
 **[検証結果ダッシュボードを見る](https://koichikurita.github.io/MATLAB-Simulink-BMS/)** — テスト結果、SOC推定、保護制御、セルバランスの検証結果を、mainの更新のたびに自動で公開しています。
 
 EV用バッテリー管理システム（BMS）のモデルベース開発ポートフォリオです。
@@ -148,6 +149,12 @@ HPPC風のパルス試験データ（電圧ノイズ5 mV）から、`lsqnonlin` 
 4セルのSOCのばらつき（3%）を、電圧の高いセルを抵抗で放電してそろえた結果です（`scripts/demoCellBalancing.m` で生成）。
 
 ![セルバランス結果](docs/images/cell_balancing.png)
+
+## セキュリティ
+ISO/SAE 21434 を参考に簡易TARAを行い、9件の脅威を評価しました。リスク値3以上の脅威には目標と対策を定め、対策とテストの対応をCIで確認しています。
+
+- [脅威分析の方法と前提](docs/security/tara.md)
+- [結果の一覧](docs/security/tara-results.md)
 
 ## ロードマップ
 - [x] Phase 0: 環境構築
