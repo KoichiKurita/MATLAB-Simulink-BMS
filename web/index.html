@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="MATLAB/Simulinkで開発したEV用バッテリー管理システム（BMS）の検証結果">
+  <title>BMS 検証ダッシュボード</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>BMS 検証ダッシュボード</h1>
+    <p>MATLAB/Simulinkで開発したEV用バッテリー管理システムを、GitHub Actionsで自動検証した結果です。</p>
+    <p><a href="https://github.com/KoichiKurita/MATLAB-Simulink-BMS">GitHubリポジトリ</a> <span id="build" class="muted"></span></p>
+  </header>
+
+  <main>
+    <p id="message" role="status">データを読み込んでいます…</p>
+    <div id="content" hidden>
+      <section aria-labelledby="h-quality">
+        <h2 id="h-quality">品質</h2>
+        <dl id="tiles" class="tiles"></dl>
+      </section>
+
+      <section aria-labelledby="h-soc">
+        <h2 id="h-soc">SOC（充電率）の推定</h2>
+        <p>初期推定値を実際より20ポイント低い70%から始め、反復EKFで真値に近づけます。評価は300秒以降です。</p>
+        <label>運転シナリオ <select id="scenario"></select></label>
+        <p id="scenario-result" role="status"></p>
+        <div id="chart-soc"></div>
+        <div class="pair"><div id="chart-error"></div><div id="chart-current"></div></div>
+      </section>
+
+      <section aria-labelledby="h-robust">
+        <h2 id="h-robust">見つけた弱点と改善</h2>
+        <p>実際の初期SOCが低いと、当初のEKFは大きく外れました。観測のたびに線形化をやり直す反復EKFに変え、ノイズ設定も見直しました。</p>
+        <div id="chart-robust"></div>
+      </section>
+
+      <section aria-labelledby="h-protect">
+        <h2 id="h-protect">過放電の保護</h2>
+        <p id="protect-text"></p>
+        <div id="chart-protect"></div>
+      </section>
+
+      <section aria-labelledby="h-balance">
+        <h2 id="h-balance">セルバランス</h2>
+        <p id="balance-text"></p>
+        <div class="pair"><div id="chart-cells"></div><div id="chart-spread"></div></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>すべてシミュレーションの結果です。SOC推定は、セルのパラメータが既知で、電圧ノイズが5 mVの条件で評価しています。</p>
+  </footer>
+  <div id="tooltip" hidden></div>
+</body>
+</html>
