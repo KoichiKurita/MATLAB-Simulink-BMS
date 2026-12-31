@@ -19,6 +19,7 @@ reports/
 # Web
 web/node_modules/
 web/dist/
+web/data/
 
 # OS / Editor
 .DS_Store

@@ -69,3 +69,4 @@
 | ID | 要求 | 検証方法 |
 |---|---|---|
 | REQ-DASH-001 | テスト結果とシミュレーション結果を、生成日時・コミット・リリースとともにJSONで出力する | `DashboardExportTest/writesDataAndMeta` |
+| REQ-DASH-002 | mainの全チェックが成功したときだけ、最新の結果をGitHub Pagesに公開する | `ci.yml` の `deploy` ジョブ（`needs` と `if` の条件） |
