@@ -15,6 +15,7 @@
 - 公開版は `v1.0.0`
 
 ## チェック項目
+- `buildtool` が成功する（静的解析と全テスト）
 - `runTestsWithCoverage()` がすべて通り、`bms` パッケージの行カバレッジが90%以上
 - Code Analyzer の警告ゼロ
 - モデルを変更したら `runModelAdvisorChecks()` を実行し、指摘がないことを確認

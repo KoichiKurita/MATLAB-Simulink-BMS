@@ -48,6 +48,15 @@ runTestsWithCoverage(ExcludeTags=["Simulink" "Slow"]);  % m関数の単体テス
 結果は `reports/` に出力されます（JUnit形式のテスト結果、Cobertura形式のカバレッジ、HTMLレポート）。
 `bms` パッケージのカバレッジは、関数・ステートメント・判定・条件・MC/DC のすべてで100%です。
 
+### ビルドタスク
+静的解析からテストまでを、MATLABのビルドツールでまとめて実行できます。
+
+```matlab
+buildtool                 % 静的解析と全テスト
+buildtool scenarios       % シナリオの一括実行
+buildtool modelAdvisor    % JMAAB規約チェック（Simulink Check が必要）
+```
+
 ### モデリング規約チェック
 JMAAB規約の39項目を全7モデルに適用し、見つかった10件の指摘をすべて修正しました（[詳細](docs/model-advisor.md)）。
 
