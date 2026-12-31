@@ -29,13 +29,17 @@
 | REQ-SYS-001 | プラント＋センサーノイズ＋推定器の統合環境で、300秒以降の推定誤差が2%以内 | `BmsSystemTest/convergesInClosedLoop` |
 | REQ-SYS-002 | 300秒以降、真値が推定値±3σに収まる割合が95%以上（推定の不確かさが妥当） | `BmsSystemTest/trueSocWithinThreeSigma` |
 
-## 非機能要件（Issue #6）
+## 非機能要件（Issue #6、#18）
+目標値の一覧と考え方は [non-functional.md](non-functional.md) を参照。
 | ID | 要求 | 検証方法 |
 |---|---|---|
 | REQ-NFR-001 | テストは乱数シードを固定し、何度実行しても同じ結果になる | 各テストの `rng(0, "twister")` と後片付け（`addTeardown`） |
 | REQ-NFR-002 | `bms` パッケージの行カバレッジを90%以上に保つ | `runTestsWithCoverage` の `reports/coverage/index.html` |
 | REQ-NFR-003 | 入力の不正値（非有限値・長さ不一致・範囲外）を識別子付きのエラーで拒否する | 各テストの `verifyError`（エラーIDを検証） |
 | REQ-NFR-004 | 全モデルが、選定したJMAAB規約チェック39項目に指摘なしで合格する | `runModelAdvisorChecks`（結果は [model-advisor.md](model-advisor.md)） |
+| REQ-NFR-005 | 制御1周期分の計算時間の中央値が、制御周期（100 ms）の20%以内（PC上のMATLAB） | `NonFunctionalTest/stepTimeWithinBudget` |
+| REQ-NFR-006 | `bms` パッケージの全関数の循環的複雑度が10以下で、全ファイルに説明がある | `NonFunctionalTest/functionsStaySimple`、`everyFileHasHelp` |
+| REQ-NFR-007 | 要求IDに重複がなく、要求一覧とテストが互いに対応している | `TraceabilityTest/idsAreUnique`、`listedTestsExist`、`idsInTestsAreDefined` |
 
 ## 保護制御（Issue #7）
 | ID | 要求 | 検証方法 |
