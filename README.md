@@ -153,7 +153,7 @@ HPPC風のパルス試験データ（電圧ノイズ5 mV）から、`lsqnonlin` 
 - [x] Phase 0: 環境構築
 - [x] Phase 1: プラント＋EKF（MIL） — [v0.1.0](https://github.com/KoichiKurita/MATLAB-Simulink-BMS/releases/tag/v0.1.0)
 - [x] Phase 2: 保護制御＋テスト — [v0.2.0](https://github.com/KoichiKurita/MATLAB-Simulink-BMS/releases/tag/v0.2.0)
-- [ ] Phase 3: CI＋ダッシュボード公開
+- [x] Phase 3: CI＋ダッシュボード公開 — [v0.3.0](https://github.com/KoichiKurita/MATLAB-Simulink-BMS/releases/tag/v0.3.0)
 - [ ] Phase 4: セキュリティ・故障注入
 
 ## 開発ルール
