@@ -5,6 +5,21 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2027-01-01
+### Added
+- 簡易TARA `data/tara.csv` と、対策・テストの対応チェック、`SECURITY.md` (#15)
+- AES-CMACとカウンターによるCANメッセージの認証と、攻撃のシミュレーション `bms.simulateSecureCan` (#16)
+- 通信途絶・断線・固着の診断モデル `SensorDiagnostics` と、保護制御につなぐ統合モデル `SafetySystem` (#17)
+- 故障注入 `bms.injectFault` と、診断から遮断までのテスト (#17)
+- 非機能要件の目標値 `docs/non-functional.md` と、計算時間・複雑度・要求の追跡の自動テスト (#18)
+
+### Changed
+- `ProtectionModel` に、診断結果の入力 `DiagCode` を追加 (#17)
+- READMEを、成果が最初に伝わる構成に変更 (#18)
+
+### Removed
+- 誤って含まれていた `debug.log`
+
 ## [0.3.0] - 2026-12-31
 ### Added
 - ビルドタスク `buildfile.m`（check / test / scenarios / export / modelAdvisor / models） (#11)
@@ -47,7 +62,8 @@
 - 温度依存の直列抵抗を `bms.seriesResistance` に共通化 (#4)
 - MATLAB Function ブロックの生成を `addMatlabFunctionBlock` に共通化 (#5)
 
-[Unreleased]: https://github.com/KoichiKurita/MATLAB-Simulink-BMS/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/KoichiKurita/MATLAB-Simulink-BMS/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/KoichiKurita/MATLAB-Simulink-BMS/compare/v0.3.0...v1.0.0
 [0.3.0]: https://github.com/KoichiKurita/MATLAB-Simulink-BMS/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/KoichiKurita/MATLAB-Simulink-BMS/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/KoichiKurita/MATLAB-Simulink-BMS/releases/tag/v0.1.0
