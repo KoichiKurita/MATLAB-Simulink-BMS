@@ -28,6 +28,7 @@ flowchart LR
   DIAG -->|測定値・診断結果| PROT[保護制御<br/>ProtectionModel]
   PROT --> CT[コンタクタ指令]
   CELL -->|セル電圧| EST[SOC推定<br/>SocEstimatorModel]
+  AUTH -->|電流・温度| EST
   EST --> SOC[SOC・不確かさ]
 ```
 図は機能のつながりを表したものです。Simulinkでは、次の3つの統合モデルに分けて検証しています。
@@ -178,7 +179,7 @@ runTestsWithCoverage(ExcludeTags=["Simulink" "Slow"]);   % m関数の単体テ�
 - [x] Phase 1: プラント＋EKF（MIL） — [v0.1.0](https://github.com/KoichiKurita/MATLAB-Simulink-BMS/releases/tag/v0.1.0)
 - [x] Phase 2: 保護制御＋テスト — [v0.2.0](https://github.com/KoichiKurita/MATLAB-Simulink-BMS/releases/tag/v0.2.0)
 - [x] Phase 3: CI＋ダッシュボード公開 — [v0.3.0](https://github.com/KoichiKurita/MATLAB-Simulink-BMS/releases/tag/v0.3.0)
-- [ ] Phase 4: セキュリティ・故障注入
+- [x] Phase 4: セキュリティ・故障注入 — [v1.0.0](https://github.com/KoichiKurita/MATLAB-Simulink-BMS/releases/tag/v1.0.0)
 
 開発の進め方は [CONTRIBUTING.md](CONTRIBUTING.md)、変更の履歴は [CHANGELOG.md](CHANGELOG.md) を参照してください。
 
