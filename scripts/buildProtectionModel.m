@@ -22,23 +22,24 @@ function mdl = buildProtectionModel(opts)
         "FixedStep", ts, "StopTime", "10", ...
         "SaveOutput", "on", "SaveFormat", "Dataset");
 
-    % 入力
-    inputs = ["CellVoltage" "Current" "Temperature" "ResetRequest"];
+    % 入力（位置は、接続先のポートに合わせて後で決める）
+    inputs = ["CellVoltage" "Current" "Temperature" "DiagCode" "ResetRequest"];
     for k = 1:numel(inputs)
         add_block("simulink/Sources/In1", mdl + "/" + inputs(k), "SampleTime", ts, ...
-            "Interpolate", "off", "Position", [40, 63 + 60*k, 70, 77 + 60*k]);
+            "Interpolate", "off");
     end
 
     % しきい値判定（m関数を呼び出す）
     addMatlabFunctionBlock(mdl + "/Thresholds", [
-        "function [isWarn, isFault, faultCode] = fcn(vCell, current, tempC)"
+        "function [isWarn, isFault, faultCode] = fcn(vCell, current, tempC, diagCode)"
         "pp = bms.defaultProtectionParams();"
         "[isWarn, isFault, faultCode] = bms.evaluateProtection(vCell, current, tempC, pp);"
-        ], struct(), [150 100 290 280]);
+        "[isWarn, isFault, faultCode] = bms.addDiagnosticFault(isWarn, isFault, faultCode, diagCode);"
+        ], struct(), [150 100 290 370]);
 
     % 状態遷移（Stateflow）
     chartPath = mdl + "/ProtectionLogic";
-    add_block("sflib/Chart", chartPath, "Position", [400 100 580 340]);
+    add_block("sflib/Chart", chartPath, "Position", [400 100 580 460]);
     set_param(chartPath, "ContentPreviewEnabled", "off");
     chart = find(sfroot, "-isa", "Stateflow.Chart", "Path", char(chartPath));
     chart.ActionLanguage = "MATLAB";
@@ -92,14 +93,23 @@ function mdl = buildProtectionModel(opts)
     % 出力
     outputs = ["Contactor" "BmsState" "FaultCode"];
     for k = 1:numel(outputs)
-        add_block("simulink/Sinks/Out1", mdl + "/" + outputs(k), ...
-            "Position", [660, 53 + 80*k, 690, 67 + 80*k]);
+        add_block("simulink/Sinks/Out1", mdl + "/" + outputs(k));
+    end
+
+    % 信号線がまっすぐになるように、端子を接続先のポートの高さにそろえる
+    for k = 1:4
+        alignPort(mdl, inputs(k), 40, portY(mdl, "Thresholds", "Inport", k));
+    end
+    alignPort(mdl, inputs(5), 40, portY(mdl, "ProtectionLogic", "Inport", 4));
+    for k = 1:numel(outputs)
+        alignPort(mdl, outputs(k), 660, portY(mdl, "ProtectionLogic", "Outport", k));
     end
 
     % 結線
     add_line(mdl, "CellVoltage/1", "Thresholds/1", "autorouting", "on");
     add_line(mdl, "Current/1",     "Thresholds/2", "autorouting", "on");
     add_line(mdl, "Temperature/1", "Thresholds/3", "autorouting", "on");
+    add_line(mdl, "DiagCode/1",    "Thresholds/4", "autorouting", "on");
     add_line(mdl, "Thresholds/1",  "ProtectionLogic/1", "autorouting", "on");
     add_line(mdl, "Thresholds/2",  "ProtectionLogic/2", "autorouting", "on");
     add_line(mdl, "Thresholds/3",  "ProtectionLogic/3", "autorouting", "on");
@@ -108,13 +118,23 @@ function mdl = buildProtectionModel(opts)
         add_line(mdl, "ProtectionLogic/" + k, outputs(k) + "/1", "autorouting", "on");
     end
 
-    addModelDescription(mdl, "セル電圧 [V]、セル電流 [A]、セル温度 [degC]、リセット要求", ...
-        "しきい値判定と状態遷移による保護制御", "コンタクタ指令、BMS状態、異常コード", [40 390]);
+    addModelDescription(mdl, "セル電圧 [V]、セル電流 [A]、セル温度 [degC]、診断結果、リセット要求", ...
+        "しきい値判定と状態遷移による保護制御", "コンタクタ指令、BMS状態、異常コード", [40 510]);
 
     if opts.Save
         root = currentProject().RootFolder;
         save_system(mdl, fullfile(root, "models", mdl + ".slx"));
     end
+end
+
+function y = portY(mdl, block, kind, idx)
+    handles = get_param(mdl + "/" + block, "PortHandles");
+    position = get_param(handles.(kind)(idx), "Position");
+    y = position(2);
+end
+
+function alignPort(mdl, name, x, y)
+    set_param(mdl + "/" + name, "Position", [x, y - 7, x + 30, y + 7]);
 end
 
 function d = addChartData(chart, name, scope, dataType)

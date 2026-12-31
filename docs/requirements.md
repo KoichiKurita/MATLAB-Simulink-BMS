@@ -79,3 +79,13 @@
 | REQ-SEC-003 | 改ざんされた、または別の鍵で作られた測定値のフレームを拒否する | `SecureCanTest/rejectsTamperedFrame`、`rejectsWrongKey` |
 | REQ-SEC-004 | 過去に送られたフレームの再送を拒否する | `SecureCanTest/rejectsReplayedFrame`、`stopsWhenCounterIsExhausted` |
 | REQ-SEC-005 | 連続255回までの受信抜けがあっても、次の正規のフレームから復帰する | `SecureCanTest/toleratesLostFrames` |
+
+## 故障診断・フェイルセーフ（Issue #17）
+| ID | 要求 | 検証方法 |
+|---|---|---|
+| REQ-DIAG-001 | 正しいCANフレームが5回（0.5秒）続けて届かなければ通信途絶と判定し、その間は最後の値を保持する | `DiagnosticFunctionsTest/detectsCommunicationLoss` |
+| REQ-DIAG-002 | 有効範囲（1.0〜4.8 V）を外れたセル電圧を、断線・短絡と判定する | `DiagnosticFunctionsTest/detectsOpenCircuit` |
+| REQ-DIAG-003 | 電流が1 A以上変わったのに電圧が動かない状態が0.5秒続いたら、固着と判定する | `DiagnosticFunctionsTest/detectsStuckSensor` |
+| REQ-DIAG-004 | 正常な運転、20 mVのノイズ、4回までの受信抜けでは、故障と判定しない | `DiagnosticFunctionsTest/healthySensorsGiveNoFault`、`toleratesShortLoss`、`SafetySystemTest/shortLossDoesNotTrip` |
+| REQ-DIAG-005 | 故障を診断できる状態になってから1.5秒以内にコンタクタを開き、リセットまで保持する | `SafetySystemTest/tripsOnCommunicationLoss`、`detectsSensorFault`、`recoversOnlyAfterReset` |
+| REQ-DIAG-006 | Simulinkモデルと参照実装（m関数）の結果が一致する | `SafetySystemTest/diagnosticsMatchReference` |
