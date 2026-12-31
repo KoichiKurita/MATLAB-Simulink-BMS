@@ -5,6 +5,18 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+### Added
+- ビルドタスク `buildfile.m`（check / test / scenarios / export / modelAdvisor / models） (#11)
+- GitHub Actions によるCI。静的解析、全テスト、シナリオ、JMAAB規約チェックを自動実行 (#12)
+- Dependabot による GitHub Actions の更新確認 (#12)
+- テスト結果とシミュレーション結果のJSON出力 `writeDashboardJson` / `exportSimulationData` (#13)
+- [検証結果ダッシュボード](https://koichikurita.github.io/MATLAB-Simulink-BMS/)を GitHub Pages で公開 (#14)
+
+### Changed
+- mainへのマージに、テストと規約チェックの成功を必須化 (#12)
+- 規約チェックは、生成スクリプトから作り直したモデルに対してCIで実行 (#12)
+
 ## [0.2.0] - 2026-12-28
 ### Added
 - Stateflowによる保護制御 `ProtectionModel`（デバウンス、ラッチ、警告解除の遅延） (#7)
@@ -35,6 +47,7 @@
 - 温度依存の直列抵抗を `bms.seriesResistance` に共通化 (#4)
 - MATLAB Function ブロックの生成を `addMatlabFunctionBlock` に共通化 (#5)
 
-[Unreleased]: https://github.com/KoichiKurita/MATLAB-Simulink-BMS/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/KoichiKurita/MATLAB-Simulink-BMS/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/KoichiKurita/MATLAB-Simulink-BMS/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/KoichiKurita/MATLAB-Simulink-BMS/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/KoichiKurita/MATLAB-Simulink-BMS/releases/tag/v0.1.0
