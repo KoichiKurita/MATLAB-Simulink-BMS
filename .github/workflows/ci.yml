@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Set up MATLAB
+        uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2026b
+          cache: true
+          products: >
+            Simulink
+            Stateflow
+            Optimization_Toolbox
+            MATLAB_Test
+      - name: Run build
+        uses: matlab-actions/run-build@v3
+        with:
+          tasks: check test scenarios
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-reports
+          path: reports/
+
+  model-advisor:
+    name: Model Advisor
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Set up MATLAB
+        uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2026b
+          cache: true
+          products: >
+            Simulink
+            Stateflow
+            Simulink_Check
+      - name: Run Model Advisor
+        uses: matlab-actions/run-build@v3
+        with:
+          tasks: modelAdvisor
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: model-advisor-reports
+          path: reports/

@@ -1,5 +1,7 @@
 # MATLAB-Simulink-BMS
 
+[![CI](https://github.com/KoichiKurita/MATLAB-Simulink-BMS/actions/workflows/ci.yml/badge.svg)](https://github.com/KoichiKurita/MATLAB-Simulink-BMS/actions/workflows/ci.yml)
+
 EV用バッテリー管理システム（BMS）のモデルベース開発ポートフォリオです。
 電池セルモデル・EKFによるSOC推定・Stateflowによる保護制御を、MIL検証からCIでの自動テスト、Webダッシュボード公開まで一貫して扱います。
 
