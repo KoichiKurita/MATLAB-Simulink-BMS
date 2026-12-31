@@ -34,7 +34,9 @@ buildBalancingModels();           % セルバランスの3モデルを生成
 demoCellBalancing                 % セルバランスのデモ図を docs/images に出力
 runScenarios()                    % 6シナリオを一括実行し、推定精度を表示
 demoEkfRobustness                 % EKFの改善前後を比較
+demoSecureCan                     % CANへの攻撃と、メッセージ認証の効果を比較
 ```
+
 
 ## テスト
 | 種類 | 内容 | タグ |
@@ -155,6 +157,12 @@ ISO/SAE 21434 を参考に簡易TARAを行い、9件の脅威を評価しまし�
 
 - [脅威分析の方法と前提](docs/security/tara.md)
 - [結果の一覧](docs/security/tara-results.md)
+- [CANメッセージの認証](docs/security/secure-can.md)
+
+### CANメッセージの認証
+AUTOSAR SecOC を参考に、電流・温度のメッセージへAES-CMACの認証コードとカウンターを付けました。認証がないと、再送攻撃によって過電流を見逃しますが、認証があれば攻撃中も正しい測定値で検知できます（`scripts/demoSecureCan.m` で生成）。
+
+![CANメッセージの認証](docs/images/secure_can.png)
 
 ## ロードマップ
 - [x] Phase 0: 環境構築
