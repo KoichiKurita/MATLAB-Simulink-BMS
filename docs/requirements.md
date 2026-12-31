@@ -64,3 +64,8 @@
 | REQ-SCN-003 | 電圧ノイズ20 mV、電流のずれ0.1 Aのそれぞれで、推定誤差が1%以内 | `EstimatorRobustnessTest/toleratesHighVoltageNoise`、`toleratesCurrentOffset` |
 | REQ-SCN-004 | 過放電・過充電で、しきい値を超えてから0.8秒以内に遮断する | `ProtectionScenarioTest/tripsOnCellVoltage` |
 | REQ-SCN-005 | しきい値ちょうどでは異常とせず、超えたら異常とする | `ProtectionBoundaryTest/faultsOnlyBeyondLimit` |
+
+## ダッシュボード（Issue #13）
+| ID | 要求 | 検証方法 |
+|---|---|---|
+| REQ-DASH-001 | テスト結果とシミュレーション結果を、生成日時・コミット・リリースとともにJSONで出力する | `DashboardExportTest/writesDataAndMeta` |

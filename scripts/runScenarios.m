@@ -1,7 +1,8 @@
-function summary = runScenarios(opts)
+function [summary, series] = runScenarios(opts)
 %RUNSCENARIOS 統合モデル BmsSystem で全シナリオを一括実行し、推定精度を集計する
 %   parsim を使うため、Parallel Computing Toolbox があれば並列、なければ順番に実行する。
 %   指標は、推定が落ち着く300秒以降で計算する。
+%   series には、各シナリオの波形を5秒ごとに間引いて返す（ダッシュボード用）。
 
     arguments
         opts.Names (1,:) string = ["rest" "constant" "pulse" "urban" "cold" "hot"]
@@ -25,6 +26,7 @@ function summary = runScenarios(opts)
     RmsePct = zeros(n, 1);
     Within3Sigma = zeros(n, 1);
     EndSocPct = zeros(n, 1);
+    parts = cell(n, 1);
     for k = 1:n
         if ~isempty(out(k).ErrorMessage)
             error("bms:runScenarios:simulationFailed", "%s: %s", ...
@@ -40,8 +42,18 @@ function summary = runScenarios(opts)
         RmsePct(k)      = 100 * sqrt(mean(err(settled).^2));
         Within3Sigma(k) = mean(abs(err(settled)) <= 3 * sigma(settled));
         EndSocPct(k)    = 100 * socTrue(end);
+        
+        [~, current] = bms.drivingScenario(opts.Names(k));
+        idx = 1:50:numel(time);
+        parts{k} = struct("name", opts.Names(k), ...
+            "time",      round(time(idx), 1), ...
+            "current",   round(current(idx), 4), ...
+            "socTrue",   round(100 * socTrue(idx), 4), ...
+            "socEst",    round(100 * (socTrue(idx) + err(idx)), 4), ...
+            "socStd",    round(100 * sigma(idx), 4));
     end
 
     Scenario = opts.Names.';
     summary = table(Scenario, MaxErrorPct, RmsePct, Within3Sigma, EndSocPct);
+    series = vertcat(parts{:});
 end
