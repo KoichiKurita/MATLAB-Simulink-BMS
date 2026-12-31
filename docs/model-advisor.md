@@ -1,9 +1,9 @@
 # モデリング規約チェック（JMAAB）
 
-Simulink Check の Model Advisor で、JMAAB v6.0 に対応するチェックから39項目を選び、全7モデルに適用しています。
+Simulink Check の Model Advisor で、JMAAB v6.0 に対応するチェックから39項目を選び、全9モデルに適用しています。
 対象のチェックは `scripts/jmaabCheckList.m` で管理し、`runModelAdvisorChecks` で一括実行します。
 
-## 結果（R2026b、2026-12-27）
+## 結果（R2026b）
 | モデル | 修正前の指摘 | 修正後の指摘 |
 |---|---|---|
 | `CellModel` | 2 | 0 |
@@ -13,7 +13,9 @@ Simulink Check の Model Advisor で、JMAAB v6.0 に対応するチェックか
 | `BalanceController` | 0 | 0 |
 | `PackModel` | 0 | 0 |
 | `BalancingSystem` | 0 | 0 |
-| **合計（273項目中）** | **10** | **0** |
+| `SensorDiagnostics` | 0 | 0 |
+| `SafetySystem` | 0 | 0 |
+| **合計（351項目中）** | **10** | **0** |
 
 ## 修正した内容
 | 規約 | 指摘 | 対応 |

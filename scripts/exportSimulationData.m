@@ -41,7 +41,7 @@ function d = protectionData()
 
     in = Simulink.SimulationInput(mdl);
     in = in.setModelParameter("StopTime", num2str(t(end)));
-    in = in.setExternalInput([t, cellOut.Voltage, current, tempC, zeros(n, 1)]);
+    in = in.setExternalInput([t, cellOut.Voltage, current, tempC, zeros(n, 2)]);
     simOut = sim(in);
     contactor = simOut.yout{1}.Values.Data;
     state     = simOut.yout{2}.Values.Data;

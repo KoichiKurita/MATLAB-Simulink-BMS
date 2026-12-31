@@ -35,6 +35,8 @@ demoCellBalancing                 % セルバランスのデモ図を docs/image
 runScenarios()                    % 6シナリオを一括実行し、推定精度を表示
 demoEkfRobustness                 % EKFの改善前後を比較
 demoSecureCan                     % CANへの攻撃と、メッセージ認証の効果を比較
+buildSafetyModels();              % 故障診断とフェイルセーフの2モデルを生成
+demoFaultInjection                % 故障注入に対するコンタクタの動作を確認
 ```
 
 
@@ -65,7 +67,7 @@ buildtool export          % ダッシュボード用のデータをJSONで出力
 ```
 
 ### モデリング規約チェック
-JMAAB規約の39項目を全7モデルに適用し、見つかった10件の指摘をすべて修正しました（[詳細](docs/model-advisor.md)）。
+JMAAB規約の39項目を全9モデルに適用し、見つかった10件の指摘をすべて修正しました（[詳細](docs/model-advisor.md)）。
 
 ```matlab
 runModelAdvisorChecks();   % Simulink Check が必要
@@ -93,6 +95,8 @@ flowchart LR
 | `PackModel` | 直列4セルのパック（放電抵抗つき） | `bms.packModelStep` |
 | `BalanceController` | パッシブセルバランス制御 | `bms.balanceControl` |
 | `BalancingSystem` | セルバランスの閉ループ環境 | 上記2モデルのモデル参照 |
+| `SensorDiagnostics` | センサー・通信の故障診断（途絶・断線・固着） | `bms.diagnoseSensors` |
+| `SafetySystem` | 故障診断と保護制御の統合環境 | `SensorDiagnostics` と `ProtectionModel` のモデル参照 |
 
 アルゴリズムはm関数として実装・単体テストし、同じ関数をSimulinkのMATLAB Functionブロックから呼び出しています。m関数とSimulinkモデルの出力一致はバックツーバックテストで確認しています。
 
@@ -163,6 +167,11 @@ ISO/SAE 21434 を参考に簡易TARAを行い、9件の脅威を評価しまし�
 AUTOSAR SecOC を参考に、電流・温度のメッセージへAES-CMACの認証コードとカウンターを付けました。認証がないと、再送攻撃によって過電流を見逃しますが、認証があれば攻撃中も正しい測定値で検知できます（`scripts/demoSecureCan.m` で生成）。
 
 ![CANメッセージの認証](docs/images/secure_can.png)
+
+## 故障注入テスト
+センサーと通信に故障を注入し、診断から遮断までを検証しました。診断がないと通信途絶とセンサー固着を見逃しますが、診断があれば、故障を判断できる状態になってから1.5秒以内にコンタクタを開きます（[詳細](docs/fault-injection.md)）。
+
+![故障注入の結果](docs/images/fault_injection.png)
 
 ## ロードマップ
 - [x] Phase 0: 環境構築

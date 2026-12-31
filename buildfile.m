@@ -53,6 +53,7 @@ function modelsTask(~)
     buildCellModel();
     buildSocEstimatorModel();
     buildProtectionModel();
+    buildSafetyModels();
     buildBmsSystem();
     buildBalancingModels();
 end

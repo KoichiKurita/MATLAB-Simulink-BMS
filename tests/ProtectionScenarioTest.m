@@ -22,7 +22,7 @@ classdef (TestTags = {'Simulink'}) ProtectionScenarioTest < matlab.unittest.Test
 
             in = Simulink.SimulationInput(mdl);
             in = in.setModelParameter("StopTime", num2str(t(end)));
-            in = in.setExternalInput([t, cellOut.Voltage, current, tempC, zeros(n, 1)]);
+            in = in.setExternalInput([t, cellOut.Voltage, current, tempC, zeros(n, 2)]);
             simOut = sim(in);
             contactor = simOut.yout{1}.Values.Data;
             faultCode = simOut.yout{3}.Values.Data;

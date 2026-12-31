@@ -4,11 +4,11 @@ function details = runModelAdvisorChecks(opts)
 %   HTMLレポートを reports/model-advisor/ に出力する。
 %
 %   名前と値の引数:
-%     Models  対象モデル名（既定: 全4モデル）
+%     Models  対象モデル名（既定: 全9モデル）
 
     arguments
         opts.Models (1,:) string = ["CellModel" "SocEstimatorModel" "ProtectionModel" "BmsSystem" ...
-            "BalanceController" "PackModel" "BalancingSystem"]
+            "BalanceController" "PackModel" "BalancingSystem" "SensorDiagnostics" "SafetySystem"]
     end
 
     root = currentProject().RootFolder;
