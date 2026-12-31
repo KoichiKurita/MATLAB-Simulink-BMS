@@ -75,3 +75,7 @@
 | ID | 要求 | 検証方法 |
 |---|---|---|
 | REQ-SEC-001 | リスク値3以上の脅威に目標と対策を定め、実装済みの対策にはテストを対応づける | `TaraTest/highRisksHaveGoalAndControl`、`TaraTest/implementedControlsHaveTests` |
+| REQ-SEC-002 | 暗号処理の結果が、FIPS 197 と RFC 4493 の計算例と一致する | `AesCmacTest/aesMatchesFips197`、`AesCmacTest/cmacMatchesRfc4493` |
+| REQ-SEC-003 | 改ざんされた、または別の鍵で作られた測定値のフレームを拒否する | `SecureCanTest/rejectsTamperedFrame`、`rejectsWrongKey` |
+| REQ-SEC-004 | 過去に送られたフレームの再送を拒否する | `SecureCanTest/rejectsReplayedFrame`、`stopsWhenCounterIsExhausted` |
+| REQ-SEC-005 | 連続255回までの受信抜けがあっても、次の正規のフレームから復帰する | `SecureCanTest/toleratesLostFrames` |

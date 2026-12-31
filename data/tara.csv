@@ -1,6 +1,6 @@
 Id,Asset,Property,Threat,Damage,Impact,Feasibility,Treatment,Goal,Control,Status,Verification
-TS-01,電流・温度のCANメッセージ,完全性,偽の測定値を注入する（なりすまし・改ざん）,SOCの誤推定や過電流・高温の見逃しにより発火に至る,Severe,Medium,低減,CG-01,メッセージ認証コード（MAC）の検証,予定（#16）,—
-TS-02,電流・温度のCANメッセージ,真正性,正規のメッセージを記録して再送する（リプレイ）,古い正常値を信じて異常を見逃す,Severe,Medium,低減,CG-02,フレッシュネスカウンターの検証,予定（#16）,—
+TS-01,電流・温度のCANメッセージ,完全性,偽の測定値を注入する（なりすまし・改ざん）,SOCの誤推定や過電流・高温の見逃しにより発火に至る,Severe,Medium,低減,CG-01,メッセージ認証コード（MAC）の検証,実装済み,SecureCanTest/rejectsTamperedFrame
+TS-02,電流・温度のCANメッセージ,真正性,正規のメッセージを記録して再送する（リプレイ）,古い正常値を信じて異常を見逃す,Severe,Medium,低減,CG-02,フレッシュネスカウンターの検証,実装済み,SecureCanTest/rejectsReplayedFrame
 TS-03,CAN通信,可用性,大量送信で通信を妨害する（DoS）,測定値が届かず保護が遅れる,Major,High,低減,CG-03,受信途絶の検知とフェイルセーフへの移行,予定（#17）,—
 TS-04,異常のリセット要求,真正性,リセット要求になりすます,異常が残ったままコンタクタが閉じる,Major,Medium,低減,CG-04,正常に戻っているときだけ復帰する,実装済み,ProtectionModelTest/resetRecoversOnlyWhenSafe
 TS-05,セルバランスの許可信号,真正性,許可信号になりすます,不適切な放電による過熱や過放電,Moderate,Medium,低減,CG-04,電流・電圧・温度の条件を満たすときだけ放電する,実装済み,BalancingFunctionsTest/blockedWhenNotAllowed
