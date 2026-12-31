@@ -57,6 +57,7 @@ runTestsWithCoverage(ExcludeTags=["Simulink" "Slow"]);  % m関数の単体テス
 buildtool                 % 静的解析と全テスト
 buildtool scenarios       % シナリオの一括実行
 buildtool modelAdvisor    % JMAAB規約チェック（Simulink Check が必要）
+buildtool export          % ダッシュボード用のデータをJSONで出力
 ```
 
 ### モデリング規約チェック

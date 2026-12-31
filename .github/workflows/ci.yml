@@ -35,7 +35,7 @@ jobs:
       - name: Run build
         uses: matlab-actions/run-build@v3
         with:
-          tasks: check test scenarios
+          tasks: check test scenarios export
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v6

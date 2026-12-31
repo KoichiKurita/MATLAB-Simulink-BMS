@@ -2,6 +2,7 @@ function plan = buildfile
 %BUILDFILE ビルドタスクの定義（buildtool で実行する）
 %   buildtool               既定のタスク（check と test）
 %   buildtool scenarios     シナリオの一括実行
+%   buildtool export        ダッシュボード用のシミュレーション結果をJSONで出力
 %   buildtool modelAdvisor  JMAAB規約チェック（Simulink Check が必要）
 %   buildtool models        全モデルの再生成
 
@@ -35,8 +36,16 @@ function modelAdvisorTask(~)
 % 全モデルにJMAAB規約チェックを実行し、指摘がないことを確認する
     details = runModelAdvisorChecks();
     writetable(details, fullfile(reportFolder(), "model-advisor.csv"));
+    writeDashboardJson("model-advisor", struct( ...
+        "models", numel(unique(details.Model)), "checks", height(details), ...
+        "issues", nnz(~ismember(details.Status, ["Passed" "Information"]))));
     assert(all(ismember(details.Status, ["Passed" "Information"])), ...
         "bms:build:modelAdvisorFailed", "モデリング規約の指摘があります。");
+end
+
+function exportTask(~)
+% ダッシュボード用のシミュレーション結果をJSONで出力する
+    exportSimulationData();
 end
 
 function modelsTask(~)
